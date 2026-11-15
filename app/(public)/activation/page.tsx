@@ -1,11 +1,13 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { INPUT_LIMITS } from '@/lib/security'
+import { TermsNotice } from '@/components/terms-notice'
 
-const TRUST = ['1ᵉʳ mois offert', 'Sans carte bancaire', 'Sans engagement']
+const TRUST = ['30 jours offerts', 'Aucun prélèvement', 'Sans engagement']
 
 // Code parrain accepté : alphanum + tiret/underscore, court.
 const REF_CODE_RE = /^[A-Za-z0-9_-]{1,64}$/
@@ -67,7 +69,6 @@ export default function ActivationPage() {
       writeRefCookie(ref)
       resolveRecommandePar(ref)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   async function handleActivate() {
@@ -115,6 +116,23 @@ export default function ActivationPage() {
 
   return (
     <div className="w-full min-h-screen flex flex-col justify-center items-center gap-6 px-4 py-10">
+      {/* Accès au site : le QR des cartes de visite arrive ici. */}
+      <Link
+        href="/"
+        className="group w-full max-w-md min-h-[48px] flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#171717] border border-[#292929] text-sm text-[#e5e5e5] transition-colors hover:border-gold/50 active:scale-[0.98]"
+      >
+        <span>
+          Découvrir <span className="text-gold font-semibold">ScanAvis</span>
+        </span>
+        <span className="flex items-center gap-1.5 text-xs text-[#8c8c8c] group-hover:text-gold transition-colors">
+          Voir le site
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="transition-transform group-hover:translate-x-0.5">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </span>
+      </Link>
+
       {/* Carte */}
       <div className="w-full max-w-md flex flex-col gap-6 p-6 md:p-7 bg-[#171717] border border-[#292929] rounded-2xl shadow-[0_24px_70px_-24px_rgba(0,0,0,0.85)] animate-scale-in">
         {/* En-tête */}
@@ -123,7 +141,7 @@ export default function ActivationPage() {
             Activez votre <span className="animate-gradient-text">espace</span>
           </h1>
           <p className="text-sm text-[#c7c7c7]">
-            Créez votre compte en 30 secondes. Aucune carte bancaire requise.
+            Créez votre compte en 30 secondes. Aucun prélèvement pendant l’essai.
           </p>
         </div>
 
@@ -264,14 +282,15 @@ export default function ActivationPage() {
               </>
             )}
           </button>
+          <TermsNotice />
         </div>
 
         <p className="text-center text-sm text-[#8c8c8c]">
-          Déjà un compte ? <a href="/login" className="text-gold hover:underline">Se connecter</a>
+          Déjà un compte ? <Link href="/login" className="text-gold hover:underline">Se connecter</Link>
         </p>
       </div>
 
-      <p className="text-xs text-[#8c8c8c]">Propulsé par <span className="text-gold">ScanAvis</span></p>
+      <p className="text-xs text-[#8c8c8c]">Propulsé par <Link href="/" className="text-gold hover:underline">ScanAvis</Link></p>
     </div>
   )
 }
