@@ -1254,42 +1254,6 @@ export default function Home() {
                 </div>
               </div>
             </div>
-
-            {/* Testimonials */}
-            <div className="w-full flex flex-col lg:flex-row justify-start items-start gap-2">
-              <div data-animate data-delay="0" className="card-hover w-full flex flex-col items-start justify-start bg-[#171717] p-4 md:p-8 rounded-2xl border border-[#292929] gap-6">
-                <div className="w-full flex items-center justify-between"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gold"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></svg><p className="text-gold text-sm tracking-[2px]" aria-label="5 étoiles sur 5">★★★★★</p></div>
-                <h3 className="text-xl">&quot;On est passé de 12 à 87 avis en 3 mois. Notre note est montée de 3.8 à 4.6. Les clients nous trouvent plus facilement sur Google.&quot;</h3>
-                <div className="flex flex-row justify-start items-start gap-3">
-                  <div
-                    className="flex justify-center items-center bg-[#C9973A] rounded-full flex-shrink-0"
-                    style={{ width: "40px", height: "40px" }}
-                  >
-                    <p className="text-white font-bold text-sm">ML</p>
-                  </div>
-                  <div className="flex flex-col justify-start items-start gap-1">
-                    <p className="text-xs">Marie L.</p>
-                    <p className="text-[10px] text-[#8c8c8c]">Restaurant Le Comptoir, Lyon</p>
-                  </div>
-                </div>
-              </div>
-              <div data-animate data-delay="100" className="card-hover w-full flex flex-col items-start justify-start bg-[#171717] p-4 md:p-8 rounded-2xl border border-[#292929] gap-6">
-                <div className="w-full flex items-center justify-between"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gold"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></svg><p className="text-gold text-sm tracking-[2px]" aria-label="5 étoiles sur 5">★★★★★</p></div>
-                <h3 className="text-xl">&quot;Installé en 5 minutes. Les avis tombent tout seuls maintenant. On a doublé notre nombre d&apos;avis en un mois.&quot;</h3>
-                <div className="flex flex-row justify-start items-start gap-3">
-                  <div
-                    className="flex justify-center items-center bg-[#C9973A] rounded-full flex-shrink-0"
-                    style={{ width: "40px", height: "40px" }}
-                  >
-                    <p className="text-white font-bold text-sm">TR</p>
-                  </div>
-                  <div className="flex flex-col justify-start items-start gap-1">
-                    <p className="text-xs">Thomas R.</p>
-                    <p className="text-[10px] text-[#8c8c8c]">Salon Figaro, Paris 11e</p>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -1540,7 +1504,7 @@ export default function Home() {
               },
               {
                 q: "Puis-je arrêter quand je veux ?",
-                a: "Oui, sans engagement. L'essai de 30 jours est gratuit : aucun prélèvement pendant l'essai, et l'abonnement ne démarre que si vous l'activez. Ensuite, vous résiliez quand vous voulez, depuis vos paramètres.",
+                a: "Oui, sans engagement. Aucun prélèvement pendant les 30 jours d'essai, et l'abonnement ne démarre que si vous l'activez. Ensuite, vous résiliez quand vous voulez, depuis vos paramètres.",
               },
             ].map((f) => (
               <details key={f.q} className="faq-item w-full bg-[#171717] rounded-2xl border border-[#292929] transition-colors duration-300">
