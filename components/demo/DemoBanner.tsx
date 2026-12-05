@@ -14,11 +14,12 @@ export default function DemoBanner() {
         right: 0,
         backgroundColor: '#171717',
         borderTop: '1px solid #292929',
-        padding: '16px 24px',
+        padding: '14px 16px',
         zIndex: 50,
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
+        gap: '12px',
       }}
     >
       <p className="text-white text-sm">Vous voulez ça pour votre commerce ?</p>
@@ -33,9 +34,10 @@ export default function DemoBanner() {
           borderRadius: '12px',
           cursor: 'pointer',
           fontSize: '14px',
+          whiteSpace: 'nowrap',
         }}
       >
-        Créer un compte gratuit →
+        Essayer 30 jours →
       </button>
     </div>
   )
