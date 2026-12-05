@@ -265,7 +265,8 @@ export function LoyaltyCard({
   stamps: number
   justStamped: boolean
   open: boolean
-  onToggle: () => void
+  /** Absent = carte toujours ouverte (pas de chevron). */
+  onToggle?: () => void
   status: string
   highlight: boolean
 }) {
@@ -278,7 +279,7 @@ export function LoyaltyCard({
       aria-label="Carte de fidélité"
       className={['w-full min-w-0 overflow-hidden rounded-2xl border bg-[#131313] transition-colors', highlight ? 'border-[rgba(201,151,58,.55)] demo-pulse' : 'border-[#222222]'].join(' ')}
     >
-      <button type="button" onClick={onToggle} aria-expanded={open} className="tap-target w-full text-left p-4 flex flex-col gap-3">
+      <button type="button" onClick={onToggle} disabled={!onToggle} aria-expanded={open} className="tap-target w-full text-left p-4 flex flex-col gap-3">
         <div className="w-full min-w-0 flex items-center gap-3">
           <span
             key={`${stamps}-${justStamped}`}
@@ -294,12 +295,12 @@ export function LoyaltyCard({
           <span className="shrink-0 text-[13px] font-semibold text-white tabular-nums">
             {stamps}<span className="text-[#666]">/{goal}</span>
           </span>
-          <svg
+          {onToggle && <svg
             className="shrink-0 text-[#666]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
             style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}
           >
             <path d="m6 9 6 6 6-6" />
-          </svg>
+          </svg>}
         </div>
         <div className="w-full min-w-0 flex flex-col gap-1.5">
           <div className="h-[6px] rounded-full bg-[#0f0f0f] border border-[#222222] overflow-hidden">
@@ -336,7 +337,6 @@ export function LoyaltyCard({
               )
             })}
           </div>
-          <p className="text-[11px] text-[#666] text-center leading-snug">1 tampon par passage, 1 par jour maximum.</p>
         </div>
       )}
     </section>
@@ -400,7 +400,7 @@ export function RewardPopup({ onValidated }: { onValidated: () => void }) {
             </span>
           </div>
           <p className="text-[10.5px] text-[#666] mt-2.5 leading-snug">
-            L&apos;heure défile en continu : preuve que cet écran n&apos;est pas une capture.
+            Heure en direct : impossible de tricher avec une capture.
           </p>
 
           <button
