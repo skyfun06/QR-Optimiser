@@ -43,8 +43,10 @@ export const SCREEN_STYLES = `
   .loy-blink { animation: loyBlink 1.4s ease-in-out infinite; }
   @keyframes demoPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(201,151,58,.55); } 50% { box-shadow: 0 0 0 7px rgba(201,151,58,0); } }
   .demo-pulse { animation: demoPulse 1.6s ease-in-out infinite; }
+  @keyframes fingerTap { 0%, 100% { transform: translate(0, 0) scale(1); } 45% { transform: translate(-3px, -9px) scale(.92); } 55% { transform: translate(-3px, -9px) scale(.86); } }
+  .finger-tap { animation: fingerTap 1.3s ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) {
-    .star-pop, .demo-rise, .loy-just-added, .loy-spin, .loy-blink, .demo-pulse { animation: none !important; }
+    .star-pop, .demo-rise, .loy-just-added, .loy-spin, .loy-blink, .demo-pulse, .finger-tap { animation: none !important; }
   }
 `
 
@@ -114,7 +116,15 @@ export function RateCard({
       </div>
 
       <div className="flex flex-col items-center gap-3">
-        <div className={['flex justify-center rounded-2xl px-1', highlight && !selected ? 'demo-pulse' : ''].join(' ')}>
+        <div className="relative flex justify-center rounded-2xl px-1">
+          {highlight && !selected && (
+            // Doigt animé : montre où toucher, disparaît dès qu'une note est choisie.
+            <span aria-hidden className="finger-tap absolute z-10 pointer-events-none" style={{ right: 4, top: 30 }}>
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="#f5f5f5" stroke="#12100e" strokeWidth="1.2" strokeLinejoin="round">
+                <path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l.5-.1V8.5a1.5 1.5 0 0 1 3 0v1.6l.4-.05a1.5 1.5 0 0 1 2.6 1V15c0 3.3-2.4 6-5.8 6h-.6c-2 0-3.4-.8-4.6-2.4L4.6 14.4a1.6 1.6 0 0 1 2.4-2.1L9 14z" />
+              </svg>
+            </span>
+          )}
           {[1, 2, 3, 4, 5].map((star) => (
             <button
               key={`${star}-${star === selected ? popKey : 0}`}
@@ -142,6 +152,7 @@ export function RateCard({
         className={[
           'tap-target w-full min-h-[52px] grid place-items-center bg-gold rounded-2xl text-sm font-semibold text-[#12100e] active:scale-95 transition-all',
           selected ? 'cursor-pointer' : 'opacity-40 pointer-events-none',
+          selected && highlight ? 'demo-pulse' : '',
         ].join(' ')}
       >
         Valider mon avis
@@ -151,28 +162,36 @@ export function RateCard({
 }
 
 /* ─── Écran 2a : client satisfait → Google ───────────────── */
+/** Plein écran blanc (le conteneur passe en blanc) : le client a quitté ScanAvis. */
 export function GoogleScreen({ rating }: { rating: number }) {
   return (
-    <div className="demo-rise w-full rounded-2xl bg-white text-[#202124] p-5 flex flex-col gap-4 shadow-[0_20px_50px_-20px_rgba(0,0,0,.8)]">
-      <div className="flex items-center gap-2 text-[13px] text-[#5f6368]">
-        <GoogleG size={18} /> Avis Google
+    <div className="demo-rise w-full text-[#202124] flex flex-col gap-5">
+      <div className="flex items-center gap-3">
+        <GoogleG size={26} />
+        <div className="min-w-0">
+          <p className="text-[17px] font-semibold leading-tight truncate">{DEMO_BUSINESS}</p>
+          <p className="text-[12.5px] text-[#5f6368]">Donner un avis</p>
+        </div>
       </div>
-      <div>
-        <p className="text-[17px] font-semibold leading-tight">{DEMO_BUSINESS}</p>
-        <p className="text-[12px] text-[#5f6368] mt-1">Publication publique sur votre fiche</p>
+      <div className="flex items-center gap-3">
+        <span className="w-9 h-9 rounded-full bg-[#7e57c2] text-white grid place-items-center text-[15px] font-medium">C</span>
+        <div>
+          <p className="text-[14px] font-medium leading-tight">Votre client</p>
+          <p className="text-[12px] text-[#5f6368]">Publication publique</p>
+        </div>
       </div>
-      <div className="flex gap-1">
+      <div className="flex justify-center gap-2">
         {[1, 2, 3, 4, 5].map((s) => (
-          <svg key={s} width="30" height="30" viewBox="0 0 24 24" fill={s <= rating ? '#fbbc04' : '#dadce0'}>
+          <svg key={s} width="36" height="36" viewBox="0 0 24 24" fill={s <= rating ? '#fbbc04' : '#dadce0'}>
             <polygon points={STAR_POINTS} />
           </svg>
         ))}
       </div>
-      <div className="rounded-lg border border-[#dadce0] p-3 text-[13px] text-[#80868b] min-h-[84px]">
-        Partagez les détails de votre expérience…
+      <div className="rounded-xl border border-[#dadce0] p-3.5 text-[14px] text-[#80868b] min-h-[110px]">
+        Partagez les détails de votre expérience dans cet établissement
       </div>
       <div className="flex justify-end">
-        <span className="rounded-full bg-[#1a73e8] text-white text-[13px] font-medium px-5 py-2">Publier</span>
+        <span className="rounded-full bg-[#1a73e8] text-white text-[14px] font-medium px-6 py-2.5">Publier</span>
       </div>
     </div>
   )

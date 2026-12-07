@@ -30,7 +30,7 @@ const COPY: Record<Step, { title: string; sub: string }> = {
   sent:     { title: 'Son message arrive chez vous, pas sur Google.', sub: 'Vous pouvez réagir avant qu’il ne soit trop tard.' },
   loyalty:  { title: 'Le lendemain, il revient : un tampon de plus.', sub: 'Il scanne le même QR code. Pas de carte papier.' },
   reward:   { title: 'Sa carte est pleine, il vous montre son coupon.', sub: 'L’heure défile en direct : une capture d’écran ne marche pas.' },
-  done:     { title: 'Voilà ScanAvis.', sub: 'Un QR code, plus d’avis Google, et des clients qui reviennent.' },
+  done:     { title: 'Voilà ce qui vient de se passer.', sub: 'Tout ça avec un seul QR code posé sur vos tables.' },
 }
 
 const STEPS = ['Il note', 'Son avis va au bon endroit', 'Il revient', 'Il est récompensé']
@@ -72,7 +72,7 @@ function NotificationCard({ notif, caption }: { notif: Notif; caption?: string }
 }
 
 /* ─── Barre d'état + barre d'adresse du téléphone (PC) ───── */
-function PhoneChrome() {
+function PhoneChrome({ google = false }: { google?: boolean }) {
   // Heure lue après le montage : pas d'écart d'hydratation avec le rendu serveur.
   const [time, setTime] = useState('')
   useEffect(() => {
@@ -82,18 +82,18 @@ function PhoneChrome() {
     return () => clearInterval(id)
   }, [])
   return (
-    <div className="shrink-0 bg-[#0d0d0d]">
-      <div className="relative h-11 flex items-center justify-between px-7 text-[13px] font-semibold text-white">
+    <div className={`shrink-0 transition-colors duration-300 ${google ? 'bg-white text-[#202124]' : 'bg-[#0d0d0d] text-white'}`}>
+      <div className="relative h-11 flex items-center justify-between px-7 text-[13px] font-semibold">
         <span className="tabular-nums">{time}</span>
         <span aria-hidden className="absolute left-1/2 top-2.5 -translate-x-1/2 w-[92px] h-[26px] rounded-full bg-black" />
         <span className="flex items-center gap-1.5" aria-hidden>
-          <svg width="17" height="11" viewBox="0 0 17 11" fill="white"><rect x="0" y="7" width="3" height="4" rx="1" /><rect x="4.5" y="5" width="3" height="6" rx="1" /><rect x="9" y="2.5" width="3" height="8.5" rx="1" /><rect x="13.5" y="0" width="3" height="11" rx="1" /></svg>
-          <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x=".5" y=".5" width="20" height="11" rx="3" stroke="white" opacity=".5" /><rect x="2" y="2" width="15" height="8" rx="1.6" fill="white" /><rect x="21.5" y="4" width="1.6" height="4" rx=".8" fill="white" opacity=".5" /></svg>
+          <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1" /><rect x="4.5" y="5" width="3" height="6" rx="1" /><rect x="9" y="2.5" width="3" height="8.5" rx="1" /><rect x="13.5" y="0" width="3" height="11" rx="1" /></svg>
+          <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x=".5" y=".5" width="20" height="11" rx="3" stroke="currentColor" opacity=".5" /><rect x="2" y="2" width="15" height="8" rx="1.6" fill="currentColor" /><rect x="21.5" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".5" /></svg>
         </span>
       </div>
-      <div className="mx-4 mb-2 h-8 rounded-[10px] bg-[#1c1c1e] flex items-center justify-center gap-1.5 text-[12px] text-[#a1a1a6]">
+      <div className={`mx-4 mb-2 h-8 rounded-[10px] flex items-center justify-center gap-1.5 text-[12px] ${google ? 'bg-[#f1f3f4] text-[#5f6368]' : 'bg-[#1c1c1e] text-[#a1a1a6]'}`}>
         <svg width="10" height="12" viewBox="0 0 10 12" fill="none" stroke="currentColor" strokeWidth="1.4"><rect x="1" y="5" width="8" height="6" rx="1.5" /><path d="M3 5V3.5a2 2 0 0 1 4 0V5" /></svg>
-        scanavis.fr/avis/le-provencal
+        {google ? 'google.com/maps' : 'scanavis.fr/avis/le-provencal'}
       </div>
     </div>
   )
@@ -107,6 +107,10 @@ export default function LiveDemo() {
   const [round, setRound] = useState(0) // remonte la carte d'avis pour une nouvelle note
   const [notif, setNotif] = useState<Notif | null>(null)
   const [mobileNotifVisible, setMobileNotifVisible] = useState(false)
+  // Saut dans le temps (« Le lendemain ») affiché dans l'écran du client.
+  const [interlude, setInterlude] = useState<{ title: string; sub: string } | null>(null)
+  // Ce que le visiteur a réellement fait, pour le récapitulatif final.
+  const [outcomes, setOutcomes] = useState({ google: false, privateFb: false })
   const notifId = useRef(0)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
 
@@ -135,6 +139,7 @@ export default function LiveDemo() {
     setRating(r)
     if (r >= 4) {
       notify('Un client part sur votre fiche Google', `Il vient de mettre ${r} étoiles.`)
+      setOutcomes((o) => ({ ...o, google: true }))
       go('google')
     } else {
       setNotif(null)
@@ -145,11 +150,13 @@ export default function LiveDemo() {
   function handleFeedback(chips: string[], message: string) {
     const body = message ? `« ${message} »` : chips.length ? chips.join(', ') : 'Sans commentaire.'
     notify(`Nouveau retour privé, ${rating} étoile${rating > 1 ? 's' : ''}`, body)
+    setOutcomes((o) => ({ ...o, privateFb: true }))
     go('sent')
   }
 
   function handleGoogleAnyway() {
     notify('Un client part sur votre fiche Google', `Il a mis ${rating} étoile${rating > 1 ? 's' : ''} et choisi de publier.`)
+    setOutcomes((o) => ({ ...o, google: true }))
     go('google')
   }
 
@@ -160,15 +167,22 @@ export default function LiveDemo() {
   }
 
   function goLoyalty() {
-    setStamps(DEMO_REWARD.threshold - 1)
-    notify('Un client fidèle est de retour', `${DEMO_REWARD.threshold - 1}e passage sur ${DEMO_REWARD.threshold}.`)
+    setNotif(null)
+    setInterlude({ title: 'Le lendemain', sub: 'Il repasse et scanne le même QR code.' })
     go('loyalty')
+    later(() => {
+      setInterlude(null)
+      setStamps(DEMO_REWARD.threshold - 1)
+      notify('Un client fidèle est de retour', `${DEMO_REWARD.threshold - 1}e passage sur ${DEMO_REWARD.threshold}.`)
+    }, 1600)
   }
 
   function nextVisit() {
-    setStamps(DEMO_REWARD.threshold)
     setNotif(null)
-    later(() => go('reward'), 900)
+    setStamps(DEMO_REWARD.threshold) // masque le bouton pendant la transition
+    setInterlude({ title: 'Quelques jours plus tard', sub: 'Encore un passage, encore un tampon.' })
+    later(() => setInterlude(null), 1500)
+    later(() => go('reward'), 1500 + 1000)
   }
 
   function rewardValidated() {
@@ -178,6 +192,8 @@ export default function LiveDemo() {
 
   function restart() {
     setNotif(null)
+    setInterlude(null)
+    setOutcomes({ google: false, privateFb: false })
     setStamps(START_STAMPS)
     setRound((n) => n + 1)
     go('rate')
@@ -185,7 +201,7 @@ export default function LiveDemo() {
 
   const copy = COPY[step]
   const current = stepIndex(step)
-  const nextVisitPending = step === 'loyalty' && stamps >= DEMO_REWARD.threshold
+  const nextVisitPending = step === 'loyalty' && (stamps >= DEMO_REWARD.threshold || interlude !== null)
 
   /* Action principale de l'étape (et au plus un lien secondaire). Décrites par
      un identifiant, résolu au clic (le compilateur React interdit de stocker
@@ -198,7 +214,7 @@ export default function LiveDemo() {
     else restart()
   }
   const action: { label: string; kind?: ActionKind; href?: string } | null =
-    step === 'google' || step === 'sent' ? { label: 'Continuer', kind: 'continue' }
+    (step === 'google' || step === 'sent') && !interlude ? { label: 'Continuer', kind: 'continue' }
     : step === 'loyalty' && !nextVisitPending ? { label: 'Simuler la visite suivante', kind: 'visit' }
     : step === 'done' ? { label: 'Essayer gratuitement 30 jours', href: '/signup' }
     : null
@@ -221,7 +237,23 @@ export default function LiveDemo() {
 
   /* Contenu de l'écran du client, partagé par les deux mises en page. */
   const loyaltyView = step === 'loyalty' || step === 'reward' || step === 'done'
-  const clientScreen: ReactNode = (
+  const recap = [
+    outcomes.google && 'Un client content envoyé sur votre fiche Google',
+    outcomes.privateFb && 'Une critique reçue en privé, pas sur Google',
+    'Un client revenu, récompensé, et qui reviendra',
+  ].filter((x): x is string => Boolean(x))
+  const onGoogle = step === 'google' && !interlude
+  const clientScreen: ReactNode = interlude ? (
+    <div key={interlude.title} className="demo-rise w-full flex flex-col items-center text-center gap-3 py-10">
+      <span className="w-16 h-16 rounded-full grid place-items-center text-gold" style={{ background: '#1d1810', border: '1px solid rgba(201,151,58,.3)' }}>
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      </span>
+      <p className="text-[26px] font-bold text-white">{interlude.title}</p>
+      <p className="text-[14px] text-[#9a9a9a] max-w-[240px]">{interlude.sub}</p>
+    </div>
+  ) : (
     <div className="w-full flex flex-col gap-4">
       {(step === 'rate' || loyaltyView) && (
         <RateCard key={round} onSubmit={handleRate} highlight={step === 'rate'} disabled={step !== 'rate'} />
@@ -238,8 +270,21 @@ export default function LiveDemo() {
           highlight={step === 'loyalty'}
         />
       )}
-      <p className="text-xs text-[#8c8c8c] text-center">Propulsé par <span className="text-gold">ScanAvis</span></p>
+      {!onGoogle && <p className="text-xs text-[#8c8c8c] text-center">Propulsé par <span className="text-gold">ScanAvis</span></p>}
     </div>
+  )
+
+  const recapList = (
+    <ul className="flex flex-col gap-3">
+      {recap.map((line, i) => (
+        <li key={line} className="demo-rise flex items-start gap-3" style={{ animationDelay: `${i * 140}ms` }}>
+          <span className="mt-0.5 w-6 h-6 shrink-0 rounded-full bg-gold text-[#12100e] grid place-items-center">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+          </span>
+          <span className="text-[16px] text-white leading-snug">{line}</span>
+        </li>
+      ))}
+    </ul>
   )
 
   return (
@@ -267,10 +312,11 @@ export default function LiveDemo() {
               {secondaryEl}
             </div>
 
+            {step === 'done' ? <div className="mt-14">{recapList}</div> : (
             <ol className="mt-14 flex flex-col gap-3.5">
               {STEPS.map((label, i) => {
-                const done = i < current || step === 'done'
-                const active = i === current && step !== 'done'
+                const done = i < current
+                const active = i === current
                 return (
                   <li key={label} className="flex items-center gap-3.5">
                     <span
@@ -288,6 +334,7 @@ export default function LiveDemo() {
                 )
               })}
             </ol>
+            )}
           </section>
 
           {/* Téléphone + notification du commerçant */}
@@ -296,8 +343,8 @@ export default function LiveDemo() {
               className="relative h-full aspect-[9/19] rounded-[52px] border-[11px] border-[#1c1c1e] bg-[#0d0d0d] overflow-hidden flex flex-col"
               style={{ boxShadow: '0 0 0 1px #333, 0 50px 100px -40px rgba(201,151,58,.35)' }}
             >
-              <PhoneChrome />
-              <div className="demo-screen-bg flex-1 min-h-0 overflow-y-auto px-4 py-5 flex flex-col justify-center">
+              <PhoneChrome google={onGoogle} />
+              <div className={`${onGoogle ? 'bg-white justify-start' : 'demo-screen-bg justify-center'} flex-1 min-h-0 overflow-y-auto px-4 py-5 flex flex-col transition-colors duration-300`}>
                 {clientScreen}
               </div>
               <span aria-hidden className="absolute bottom-2 left-1/2 -translate-x-1/2 w-28 h-1 rounded-full bg-white/60" />
@@ -336,8 +383,10 @@ export default function LiveDemo() {
         </div>
 
         {/* Page du client, plein écran */}
-        <div className="demo-screen-bg relative flex-1 px-4 pt-6 pb-6 flex flex-col justify-center">
-          {clientScreen}
+        <div className={`${onGoogle ? 'bg-white justify-start' : 'demo-screen-bg justify-center'} relative flex-1 px-4 pt-6 pb-6 flex flex-col transition-colors duration-300`}>
+          {step === 'done' ? (
+            <div className="rounded-2xl border border-[#262626] bg-[#141414] p-5">{recapList}</div>
+          ) : clientScreen}
         </div>
 
         {/* Bouton collé en bas */}
