@@ -292,7 +292,7 @@ export default function LiveDemo() {
       <style>{SCREEN_STYLES + LAYOUT_STYLES}</style>
 
       {/* ═══════════ PC ═══════════ */}
-      <div className="hidden lg:flex h-screen min-h-[760px] flex-col bg-[#0d0d0d] px-10 xl:px-16">
+      <div className="hidden lg:flex h-screen min-h-[760px] flex-col px-10 xl:px-16">
         <header className="flex items-center justify-between h-20 shrink-0">
           <Link href="/" className="text-[15px] font-semibold text-white">Scan<span className="text-gold">Avis</span></Link>
           <Link href="/signup" className="text-sm text-[#cfcfcf] rounded-xl px-4 py-2 border border-white/10 hover:border-[#C9973A99] hover:text-white transition-colors">
@@ -364,7 +364,7 @@ export default function LiveDemo() {
       </div>
 
       {/* ═══════════ TÉLÉPHONE ═══════════ */}
-      <div className="lg:hidden min-h-[100dvh] flex flex-col bg-[#0d0d0d]">
+      <div className="lg:hidden min-h-[100dvh] flex flex-col">
         {/* Barre de guidage */}
         <div className="sticky top-0 z-20 bg-[#0d0d0d]/92 backdrop-blur-md border-b border-white/[0.06] px-4 pt-3 pb-3.5">
           <div className="flex items-center gap-3">
@@ -383,7 +383,7 @@ export default function LiveDemo() {
         </div>
 
         {/* Page du client, plein écran */}
-        <div className={`${onGoogle ? 'bg-white justify-start' : 'demo-screen-bg justify-center'} relative flex-1 px-4 pt-6 pb-6 flex flex-col transition-colors duration-300`}>
+        <div className={`${onGoogle ? 'bg-white justify-start' : 'justify-center'} relative flex-1 px-4 pt-6 pb-6 flex flex-col transition-colors duration-300`}>
           {step === 'done' ? (
             <div className="rounded-2xl border border-[#262626] bg-[#141414] p-5">{recapList}</div>
           ) : clientScreen}
