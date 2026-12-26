@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import heroBackground from "@/public/images/background.jpg";
 import { SiteHeader } from "@/components/site-header";
@@ -137,30 +137,40 @@ const STYLES = `
     font-size: clamp(1.75rem, min(6.4vw, 7.6vh), 4.5rem);
     line-height: 1.06;
   }
-  /* Titres de section : même échelle du haut au bas de la page */
+  /* ── Titres de section : versions d'essai (sélecteur ?titres=a|b|c) ──
+     Socle commun : même taille du haut au bas de la page. */
   .section-title {
-    font-size: clamp(2rem, 5.2vw, 4rem);
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-    font-weight: 800;
-    max-width: 20ch;
+    font-size: clamp(1.75rem, 3.4vw, 3rem);
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
-  /* Hooks : une phrase plein écran qui s'allume mot par mot au scroll */
-  .hook {
-    font-size: clamp(2.75rem, 11vw, 7.5rem);
-    line-height: 0.98;
-    letter-spacing: -0.035em;
-    font-weight: 900;
+  /* B : le mot clé doré se surligne au passage, comme un feutre */
+  [data-titres="b"] .section-title .text-gold {
+    background: linear-gradient(transparent 60%, rgba(201,151,58,0.28) 60%, rgba(201,151,58,0.28) 92%, transparent 92%) no-repeat;
+    background-size: 0% 100%;
+    transition: background-size 0.9s cubic-bezier(.22,1,.36,1) 0.25s;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
-  .hook-word {
-    display: inline-block;
-    opacity: 0.12;
-    filter: blur(6px);
-    transform: translateY(0.25em);
-    transition: opacity 0.6s ease, filter 0.6s ease, transform 0.6s cubic-bezier(.22,1,.36,1);
+  [data-titres="b"] .section-title.visible .text-gold { background-size: 100% 100%; }
+  /* C : le titre monte, puis le mot clé doré s'allume avec un reflet qui passe */
+  [data-titres="c"] .section-title {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(.22,1,.36,1);
   }
-  [data-animate].visible .hook-word { opacity: 1; filter: none; transform: none; }
-  .hook-glow { text-shadow: 0 0 60px #C9973A66; }
+  [data-titres="c"] .section-title.visible { opacity: 1; transform: none; }
+  [data-titres="c"] .section-title .text-gold {
+    background: linear-gradient(90deg, #C9973A, #f2d79a, #C9973A);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 18px rgba(201,151,58,0.35));
+  }
+  [data-titres="c"] .section-title.visible .text-gold { animation: app-gradient-pan 4.5s linear infinite; }
+  .titres-switch button[aria-pressed="true"] { background: #C9973A; color: #0d0d0d; }
   .hero-lead {
     font-size: clamp(0.875rem, min(1.7vw, 2.2vh), 1.2rem);
     line-height: 1.5;
@@ -184,7 +194,9 @@ const STYLES = `
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: #08080a;
+    /* Pas de fond opaque : la photo se fond dans le fond animé global (SiteAmbient) */
+    -webkit-mask-image: linear-gradient(to bottom, black 62%, transparent 100%);
+    mask-image: linear-gradient(to bottom, black 62%, transparent 100%);
     animation: heroZoom 2.4s cubic-bezier(.22,1,.36,1) both;
   }
   .hero-bg::after {
@@ -249,9 +261,9 @@ const STYLES = `
   }
   /* Cartes translucides : le fond du site transparaît, projecteur qui suit la souris */
   .landing [class*="bg-[#171717]"] {
-    background-color: rgba(20,20,22,0.72);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    background-color: rgba(20,20,22,0.5);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
   }
   .landing .card-hover[class*="bg-[#171717]"] {
     background-image:
@@ -351,32 +363,36 @@ const STYLES = `
     .anim-bar     { transition: none !important; }
     .btn-cta      { transition: opacity 0.2s ease !important; }
     .stamp        { opacity: 1 !important; animation: none !important; }
-    .hook-word    { opacity: 1 !important; filter: none !important; transform: none !important; transition: none !important; }
+    [data-titres] .section-title { opacity: 1 !important; transform: none !important; transition: none !important; }
+    [data-titres] .section-title .text-gold { animation: none !important; transition: none !important; }
   }
 `;
 
-/* Hook plein écran façon vidéo courte : chaque mot s'allume l'un après l'autre */
-function Hook({ lines }: { lines: { text: string; gold?: boolean }[] }) {
-  let n = 0;
-  return (
-    <section className="w-full max-w-7xl mx-auto px-4 md:px-8 py-20 md:py-32">
-      <p data-animate className="hook text-white">
-        {lines.map((line, li) => (
-          <span key={li} className={`block ${line.gold ? "text-gold hook-glow" : ""}`}>
-            {line.text.split(" ").map((w, wi) => (
-              <Fragment key={wi}>
-                <span className="hook-word" style={{ transitionDelay: `${n++ * 110}ms` }}>{w}</span>{" "}
-              </Fragment>
-            ))}
-          </span>
-        ))}
-      </p>
-    </section>
-  );
-}
+
+const TITRES = [
+  { id: "a", label: "A · Sobre" },
+  { id: "b", label: "B · Surligné" },
+  { id: "c", label: "C · Éclat" },
+] as const;
+type Titres = (typeof TITRES)[number]["id"];
 
 export default function Home() {
   const [feedIndex, setFeedIndex] = useState(0);
+  /* Versions d'essai des titres : ?titres=a|b|c affiche le sélecteur (à retirer une fois validé) */
+  const titresParam = useSyncExternalStore(
+    () => () => {},
+    () => new URLSearchParams(window.location.search).get("titres"),
+    () => null,
+  );
+  const [picked, setPicked] = useState<Titres | null>(null);
+  const showTitresSwitch = titresParam !== null;
+  const titres: Titres = picked ?? (TITRES.find((t) => t.id === titresParam)?.id ?? "a");
+  const pickTitres = (t: Titres) => {
+    setPicked(t);
+    const url = new URL(window.location.href);
+    url.searchParams.set("titres", t);
+    window.history.replaceState(null, "", url);
+  };
 
   /* ── Fil d'activité : un événement toutes les 3,2 s ── */
   useEffect(() => {
@@ -461,7 +477,7 @@ export default function Home() {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     /* ── Scroll reveal ── */
-    const animEls = document.querySelectorAll("[data-animate]");
+    const animEls = document.querySelectorAll("[data-animate], .section-title");
     const animObs = new IntersectionObserver(
       (entries) => {
         entries.forEach(({ isIntersecting, target }) => {
@@ -542,7 +558,7 @@ export default function Home() {
     <>
       <style>{STYLES}</style>
       <div aria-hidden className="scroll-progress" />
-      <div className="landing relative min-h-screen flex flex-col">
+      <div data-titres={titres} className="landing relative min-h-screen flex flex-col">
 
         <SiteHeader />
 
@@ -755,9 +771,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ══════════════ HOOK 1 ══════════════ */}
-        <Hook lines={[{ text: "Un client content ne dit rien." }, { text: "Un client déçu le dit à Google.", gold: true }]} />
-
         {/* ══════════════ PROBLÈMES ══════════════ */}
         <section id="problemes" className="w-full max-w-7xl mx-auto px-4 md:px-8 flex flex-col justify-start items-start py-12 md:py-16 gap-6 md:gap-8">
           <p className="text-[#8c8c8c] uppercase text-xs font-bold tracking-[1px]">Les problèmes</p>
@@ -926,7 +939,7 @@ export default function Home() {
                   </div>
                   <p className="text-[#8c8c8c] uppercase text-xs font-bold tracking-[1px]">Fidélité</p>
                 </div>
-                <h3 className="text-3xl md:text-5xl font-extrabold leading-tight tracking-tight">Ils ont aimé… <span className="text-gold">et ne sont jamais revenus.</span></h3>
+                <h3 className="text-2xl md:text-3xl font-bold">Ils ont aimé… <span className="text-gold">et ne sont jamais revenus.</span></h3>
                 <p className="text-[#8c8c8c] text-sm font-light">Les cartes à tampons papier se perdent, s&apos;oublient au fond d&apos;un portefeuille et ne vous disent rien de vos habitués. Pendant ce temps, le concurrent d&apos;en face, lui, les fait revenir.</p>
               </div>
               <div className="flex flex-row md:flex-col items-end md:items-end gap-3 md:gap-1 shrink-0">
@@ -1034,9 +1047,6 @@ export default function Home() {
           </div>
           <p className="w-full text-xs text-[#8c8c8c] text-center">Installation en 2 minutes · Aucune compétence technique nécessaire</p>
         </section>
-
-        {/* ══════════════ HOOK 2 ══════════════ */}
-        <Hook lines={[{ text: "Un avis les fait venir." }, { text: "La fidélité les fait revenir.", gold: true }]} />
 
         {/* ══════════════ FIDÉLITÉ ══════════════ */}
         <section id="fidelite" className="w-full max-w-7xl mx-auto px-4 md:px-8 flex flex-col justify-start items-start py-12 md:py-16 gap-6 md:gap-8">
@@ -1610,6 +1620,17 @@ export default function Home() {
         {/* ══════════════ FOOTER ══════════════ */}
         <SiteFooter />
       </div>
+
+      {showTitresSwitch && (
+        <div className="titres-switch fixed bottom-4 left-1/2 -translate-x-1/2 z-[70] flex items-center gap-1 rounded-full border border-[#C9973A66] bg-[#0d0d0dee] p-1 text-xs font-bold text-white shadow-lg backdrop-blur">
+          <span className="hidden sm:inline px-2 text-[#8c8c8c]">Titres</span>
+          {TITRES.map((t) => (
+            <button key={t.id} type="button" aria-pressed={titres === t.id} onClick={() => pickTitres(t.id)} className="whitespace-nowrap rounded-full px-2.5 sm:px-3 py-1.5 transition-colors">
+              {t.label}
+            </button>
+          ))}
+        </div>
+      )}
     </>
   );
 }
