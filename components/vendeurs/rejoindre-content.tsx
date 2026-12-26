@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { HeroVisualMap } from '@/components/vendeurs/rejoindre-map'
-import { FORMULES, PALIERS_COMMISSION, commissionCumulee } from '@/lib/vendeur-commerce'
+import { OFFRE, PALIERS_COMMISSION, commissionCumulee } from '@/lib/vendeur-commerce'
 
 /* ─── Révélation au scroll (safe : contenu SSR présent, visible si reduced-motion) ─── */
 function Reveal({
@@ -185,13 +185,11 @@ const STATS = [
 ]
 
 // Dérivé du barème réel : les montants affichés suivent toujours le code.
-const FORMULE_PHARE = FORMULES.qr_nfc
 const euros = (n: number) => `${n.toLocaleString('fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0 })} €`
 const PALIERS = PALIERS_COMMISSION.map((p) => ({
   ...p,
   titre: p.mois === 1 ? '1er mois' : `${p.mois} mois`,
-  gainPhare: euros(commissionCumulee('qr_nfc', p.part)),
-  gainQr: euros(commissionCumulee('qr', p.part)),
+  gain: euros(commissionCumulee(p.part)),
 }))
 
 const ETAPES = [
@@ -285,7 +283,7 @@ export function RejoindreContent() {
             <span className="text-xs uppercase tracking-[2px] text-[#8c8c8c]">Combien tu gagnes</span>
             <p className="text-6xl md:text-7xl font-bold text-gold leading-none">100 €</p>
             <p className="text-base text-[#e5e5e5] max-w-md">
-              par commerce à {FORMULE_PHARE.prixMensuel} €/mois qui reste 6 mois — et sans plafond sur le nombre de commerces.
+              par commerce à {OFFRE.prixMensuel} €/mois qui reste 6 mois — et sans plafond sur le nombre de commerces.
             </p>
           </div>
 
@@ -301,7 +299,7 @@ export function RejoindreContent() {
                   }`}
                 >
                   <span className="text-xs md:text-sm text-[#c7c7c7]">{p.titre}</span>
-                  <span className={`font-bold text-gold leading-tight ${dernier ? 'text-2xl md:text-4xl' : 'text-xl md:text-3xl'}`}>{p.gainPhare}</span>
+                  <span className={`font-bold text-gold leading-tight ${dernier ? 'text-2xl md:text-4xl' : 'text-xl md:text-3xl'}`}>{p.gain}</span>
                   <span className="text-[11px] text-[#8c8c8c]">au total</span>
                 </li>
               )
@@ -309,8 +307,7 @@ export function RejoindreContent() {
           </ol>
 
           <p className="relative z-10 text-xs md:text-sm text-[#8c8c8c] max-w-xl leading-relaxed">
-            Montants cumulés selon les mois payés par le commerce, sur le {FORMULES.qr_nfc.label} à {FORMULES.qr_nfc.prixMensuel}&nbsp;€/mois. Sur l&apos;{FORMULES.qr.label} à {FORMULES.qr.prixMensuel}&nbsp;€/mois&nbsp;:{' '}
-            {PALIERS.map((p) => p.gainQr).join(' · ')}.
+            Montants cumulés selon les mois payés par le commerce, sur l&apos;abonnement unique à {OFFRE.prixMensuel}&nbsp;€/mois.
           </p>
 
           <div className="relative z-10 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#12100e]/60 border border-[#3a2f18]">
@@ -331,7 +328,7 @@ export function RejoindreContent() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">
           {[
             { titre: 'Payé dès le 1er mois', texte: 'Le premier versement se débloque dès que le commerce paie son premier mois.' },
-            { titre: 'Le plus gros à la fin', texte: 'Au 6ᵉ mois payé, tu touches 60 € d’un coup sur la formule à 40 €. Un seul commerce fidèle en vaut cinq qui partent après un mois.' },
+            { titre: 'Le plus gros à la fin', texte: 'Au 6ᵉ mois payé, tu touches 60 € d’un coup. Un seul commerce fidèle en vaut cinq qui partent après un mois.' },
             { titre: 'Tu vends du solide', texte: 'Ton intérêt est le même que celui du commerçant : que ça marche pour lui. Tu peux le regarder dans les yeux et revenir le voir.' },
           ].map((a, i) => (
             <Reveal key={a.titre} delay={i * 90} className="flex flex-col gap-2 p-6 bg-[#171717] border border-[#292929] rounded-2xl hover-lift">

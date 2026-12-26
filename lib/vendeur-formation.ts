@@ -156,7 +156,7 @@ export const MODULES: Module[] = [
           {
             titre: 'Le commerçant décide',
             texte:
-              'Il choisit ses paliers et ses récompenses, par exemple un café offert au 5ᵉ passage. Il peut les modifier ou mettre le programme en pause. Il ne s’active pas tout seul : pense à le faire avec lui. La carte est incluse dans le Premium (40 €) ; en Essentiel, elle est en pause.',
+              'Il choisit ses paliers et ses récompenses, par exemple un café offert au 5ᵉ passage. Il peut les modifier ou mettre le programme en pause. Il ne s’active pas tout seul : pense à le faire avec lui. La carte est incluse dans l’abonnement à 40 €.',
           },
           {
             titre: 'Un tampon par jour',
@@ -247,9 +247,9 @@ export const MODULES: Module[] = [
           'Le prix ne se justifie pas, il se met en face de la valeur. Reste factuel et confiant.',
         points: [
           {
-            titre: 'Deux formules',
+            titre: 'Une seule formule',
             texte:
-              'Essentiel (35 €) : le QR code et les avis Google. Premium (40 €) : en plus, la carte de fidélité et la plaque QR + puce NFC. La fidélité est l’argument du Premium.',
+              '40 € par mois, tout compris : le QR code, les avis Google, la carte de fidélité et la plaque QR + puce NFC. Pas d’option à choisir, pas de supplément.',
           },
           {
             titre: 'Un essai avant de payer',
@@ -257,7 +257,7 @@ export const MODULES: Module[] = [
           },
           {
             titre: 'Un abonnement simple',
-            texte: 'Un abonnement mensuel sans engagement : 35 € l’Essentiel, 40 € le Premium. Pour 5 € de plus, le Premium ajoute la carte de fidélité et la plaque NFC : c’est presque toujours le bon choix pour un commerce de quartier.',
+            texte: 'Un abonnement mensuel sans engagement à 40 €. La carte de fidélité fait revenir les clients : c’est elle qui rembourse l’abonnement pour un commerce de quartier.',
           },
           {
             titre: 'La valeur d’abord',
@@ -391,12 +391,12 @@ export const MODULES: Module[] = [
           {
             titre: 'Le calcul exact',
             texte:
-              'Sur la formule à 35 € : 17,50 € au 1er mois payé, 35 € au 3ᵉ, 87,50 € au 6ᵉ. Sur la formule à 40 € : 20 €, 40 €, puis 100 €. Ces montants sont cumulés : si le commerce résilie avant un palier, ce palier n’est pas versé.',
+              'Sur l’abonnement à 40 € : 20 € au 1er mois payé, 40 € au 3ᵉ, puis 100 € au 6ᵉ. Ces montants sont cumulés : si le commerce résilie avant un palier, ce palier n’est pas versé.',
           },
           {
             titre: 'Plus il reste, plus tu gagnes',
             texte:
-              'Tes gains suivent les mois payés par le commerce : la moitié d’un abonnement au 1er mois, un abonnement au 3ᵉ, deux abonnements et demi au 6ᵉ, soit 100 € au total sur la formule à 40 €. Un client bien accompagné vaut bien plus qu’une signature forcée.',
+              'Tes gains suivent les mois payés par le commerce : la moitié d’un abonnement au 1er mois, un abonnement au 3ᵉ, deux abonnements et demi au 6ᵉ, soit 100 € au total. Un client bien accompagné vaut bien plus qu’une signature forcée.',
           },
           {
             titre: 'Rester présent',
@@ -675,7 +675,7 @@ export const QUESTIONS_PATRONS: CategorieQuestions[] = [
         question: 'Vous pouvez me faire un prix ?',
         piege: 'Il teste ta marge de manœuvre.',
         reponse:
-          'Non, les prix sont les mêmes pour tout le monde : 35 € l’Essentiel, 40 € le Premium avec la carte de fidélité et la plaque NFC. Comparons plutôt ça à ce que vous rapporte un client de plus.',
+          'Non, le prix est le même pour tout le monde : 40 € par mois, carte de fidélité et plaque NFC comprises. Comparons plutôt ça à ce que vous rapporte un client de plus.',
         aEviter: 'Promettre une remise que tu ne peux pas accorder.',
       },
       {
@@ -831,9 +831,9 @@ export const TEST_QUESTIONS: TestQuestion[] = [
     id: 'q_activation_fidelite',
     question: 'Tu viens d’inscrire un commerce. Que faut-il savoir sur sa carte de fidélité ?',
     options: [
-      'Elle est incluse dans le Premium et se configure avec le commerçant',
+      'Elle est incluse dans l’abonnement et se configure avec le commerçant',
       'Elle démarre seule avec des paliers par défaut, modifiables ensuite',
-      'Elle est incluse dans les deux formules, Essentiel comme Premium',
+      'Elle n’est proposée qu’après le premier mois payé',
       'Elle s’active d’elle-même au premier paiement du commerçant',
     ],
   },
@@ -859,7 +859,7 @@ export const TEST_QUESTIONS: TestQuestion[] = [
   },
   {
     id: 'q_gain_3mois',
-    question: 'Formule à 40 €. Le commerce a payé 3 mois. Combien as-tu gagné au total ?',
+    question: 'Abonnement à 40 €. Le commerce a payé 3 mois. Combien as-tu gagné au total ?',
     options: [
       '20 €',
       '60 €',
@@ -869,17 +869,17 @@ export const TEST_QUESTIONS: TestQuestion[] = [
   },
   {
     id: 'q_gain_6mois',
-    question: 'Formule à 35 €. Le commerce reste 6 mois. Combien as-tu gagné au total ?',
+    question: 'Abonnement à 40 €. Le commerce reste 6 mois. Combien as-tu gagné au total ?',
     options: [
-      '35 €',
-      '87,50 €',
+      '40 €',
       '100 €',
-      '70 €',
+      '160 €',
+      '60 €',
     ],
   },
   {
     id: 'q_gain_resiliation',
-    question: 'Formule à 40 €. Le commerce résilie après 5 mois payés. Combien as-tu gagné au total ?',
+    question: 'Abonnement à 40 €. Le commerce résilie après 5 mois payés. Combien as-tu gagné au total ?',
     options: [
       '20 €',
       '100 €',

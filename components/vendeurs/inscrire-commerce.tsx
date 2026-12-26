@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { FORMULES, type Formule } from '@/lib/vendeur-commerce'
+import { OFFRE } from '@/lib/vendeur-commerce'
 
 // Formulaire court d'inscription d'un commerce, utilisable debout sur mobile.
 // À la validation : le commerce est créé côté serveur, rattaché au vendeur, et
@@ -10,13 +10,10 @@ import { FORMULES, type Formule } from '@/lib/vendeur-commerce'
 const inputClass =
   'w-full min-h-[48px] bg-[#0f0f0f] border border-[#292929] px-4 py-3 rounded-xl text-[15px] text-[#e5e5e5] placeholder:text-[#5c5c5c] focus:outline-none focus:ring-1 focus:ring-gold focus:border-gold transition-all duration-200'
 
-const FORMULE_ORDER: Formule[] = ['qr', 'qr_nfc']
-
 export function InscrireCommerceForm({ onClose }: { onClose: (reload?: boolean) => void }) {
   const [businessName, setBusinessName] = useState('')
   const [email, setEmail] = useState('')
   const [telephone, setTelephone] = useState('')
-  const [formule, setFormule] = useState<Formule>('qr_nfc')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<{ emailSent: boolean } | null>(null)
@@ -35,7 +32,6 @@ export function InscrireCommerceForm({ onClose }: { onClose: (reload?: boolean) 
           businessName: businessName.trim(),
           email: email.trim(),
           telephone: telephone.trim(),
-          formule,
         }),
       })
       const data = await res.json().catch(() => ({}))
@@ -142,38 +138,10 @@ export function InscrireCommerceForm({ onClose }: { onClose: (reload?: boolean) 
           />
         </div>
 
-        <div className="flex flex-col gap-2">
-          <label className="text-xs text-[#8c8c8c]">Formule choisie</label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {FORMULE_ORDER.map((f) => {
-              const selected = formule === f
-              const info = FORMULES[f]
-              return (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => setFormule(f)}
-                  aria-pressed={selected}
-                  className={[
-                    'flex flex-col items-start gap-1 p-4 rounded-xl border text-left transition-all min-h-[64px]',
-                    selected
-                      ? 'border-gold bg-[#221c10] shadow-[0_8px_24px_-14px_rgba(201,151,58,0.6)]'
-                      : 'border-[#292929] bg-[#0f0f0f] hover:border-[#4a4033]',
-                  ].join(' ')}
-                >
-                  <span className={`text-sm font-semibold ${selected ? 'text-white' : 'text-[#e5e5e5]'}`}>
-                    {info.label}
-                  </span>
-                  <span className={`text-sm ${selected ? 'text-gold' : 'text-[#8c8c8c]'}`}>
-                    {info.prixMensuel} €/mois
-                  </span>
-                  <span className="text-xs text-[#8c8c8c]">
-                    {f === 'qr_nfc' ? 'Avis Google + carte de fidélité + plaque NFC' : 'Avis Google uniquement'}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
+        <div className="flex flex-col gap-1 p-4 rounded-xl border border-[#C9973A66] bg-[#221c10]">
+          <span className="text-xs text-[#8c8c8c]">Abonnement</span>
+          <span className="text-sm font-semibold text-white">{OFFRE.label} · <span className="text-gold">{OFFRE.prixMensuel} €/mois</span></span>
+          <span className="text-xs text-[#8c8c8c]">Avis Google, carte de fidélité et plaque NFC : tout est inclus.</span>
         </div>
       </div>
 

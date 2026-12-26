@@ -4,7 +4,7 @@ import { createServerClient } from '@supabase/ssr'
 import { Resend } from 'resend'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { escapeHtml, getClientIp, isValidEmail, INPUT_LIMITS, rateLimit } from '@/lib/security'
-import { FORMULES, isFormule } from '@/lib/vendeur-commerce'
+import { FORMULE_OFFRE, OFFRE } from '@/lib/vendeur-commerce'
 
 export const dynamic = 'force-dynamic'
 
@@ -114,8 +114,8 @@ function finaliserEmailHtml(opts: {
               <!-- Formule -->
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 30px 0;">
                 <tr><td style="background:#0f0f0f;border:1px solid #2a2a2a;border-radius:14px;padding:18px 20px;">
-                  <div style="color:#8c8c8c;font-family:'Segoe UI',Arial,sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:2px;margin:0 0 8px 0;">Votre formule</div>
-                  <div style="color:#ffffff;font-family:'Segoe UI',Arial,sans-serif;font-size:20px;font-weight:700;">${escapeHtml(opts.formuleLabel)} <span style="color:#C9973A;">· ${opts.prixMensuel} €/mois</span></div>
+                  <div style="color:#8c8c8c;font-family:'Segoe UI',Arial,sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:2px;margin:0 0 8px 0;">Votre abonnement</div>
+                  <div style="color:#ffffff;font-family:'Segoe UI',Arial,sans-serif;font-size:20px;font-weight:700;">${escapeHtml(opts.formuleLabel)} <span style="color:#C9973A;">· ${opts.prixMensuel} €/mois, tout compris</span></div>
                 </td></tr>
               </table>
 
@@ -175,7 +175,6 @@ export async function POST(request: NextRequest) {
     const businessName = typeof body?.businessName === 'string' ? body.businessName.trim() : ''
     const email = typeof body?.email === 'string' ? body.email.trim() : ''
     const telephone = typeof body?.telephone === 'string' ? body.telephone.trim() : ''
-    const formule = body?.formule
 
     // --- Validation ---
     if (!businessName || businessName.length > INPUT_LIMITS.shortName) {
@@ -186,9 +185,6 @@ export async function POST(request: NextRequest) {
     }
     if (!telephone || telephone.length > 40) {
       return NextResponse.json({ error: 'Téléphone invalide.' }, { status: 400 })
-    }
-    if (!isFormule(formule)) {
-      return NextResponse.json({ error: 'Formule invalide.' }, { status: 400 })
     }
 
     // --- Compte patron : on crée s'il n'existe pas, sinon on rattache. ---
@@ -239,7 +235,7 @@ export async function POST(request: NextRequest) {
       vendeur_id: vendeur.id,
       business_id: biz.id,
       business_nom: businessName,
-      formule,
+      formule: FORMULE_OFFRE,
       statut_commerce: 'en_attente_paiement',
     })
     if (venteErr) {
@@ -270,8 +266,8 @@ export async function POST(request: NextRequest) {
         html: finaliserEmailHtml({
           businessName,
           vendeurPrenom: vendeur.prenom,
-          formuleLabel: FORMULES[formule].label,
-          prixMensuel: FORMULES[formule].prixMensuel,
+          formuleLabel: OFFRE.label,
+          prixMensuel: OFFRE.prixMensuel,
           actionUrl,
           isNew,
           origin,

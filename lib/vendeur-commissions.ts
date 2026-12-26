@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type Stripe from 'stripe'
 import { invoiceSubscription } from '@/lib/referral'
-import { PALIERS_COMMISSION, isFormule, montantCommission } from '@/lib/vendeur-commerce'
+import { PALIERS_COMMISSION, montantCommission } from '@/lib/vendeur-commerce'
 
 // Déclenchement des commissions d'une vente au 1er paiement du commerce.
 // Partagé entre le webhook Stripe (paiement réel) et l'acceptation d'une
@@ -15,13 +15,11 @@ import { PALIERS_COMMISSION, isFormule, montantCommission } from '@/lib/vendeur-
 export async function declencherCommissionSiVente(admin: SupabaseClient, businessId: string) {
   const { data: vente } = await admin
     .from('ventes')
-    .select('id,formule,date_premier_paiement')
+    .select('id,date_premier_paiement')
     .eq('business_id', businessId)
-    .maybeSingle<{ id: string; formule: string; date_premier_paiement: string | null }>()
+    .maybeSingle<{ id: string; date_premier_paiement: string | null }>()
 
   if (!vente || vente.date_premier_paiement) return // pas de vente, ou déjà déclenchée
-  const { formule } = vente
-  if (!isFormule(formule)) return
 
   const now = new Date().toISOString()
 
@@ -30,7 +28,7 @@ export async function declencherCommissionSiVente(admin: SupabaseClient, busines
     PALIERS_COMMISSION.map(({ part }) => ({
       vente_id: vente.id,
       part,
-      montant: montantCommission(formule, part),
+      montant: montantCommission(part),
       statut: part === 1 ? 'a_payer' : 'en_attente',
       date_passage_a_payer: part === 1 ? now : null,
     })),

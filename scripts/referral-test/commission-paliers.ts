@@ -35,11 +35,10 @@ async function avancer(clockId: string, frozenTime: number) {
 }
 
 async function main() {
-  // ── Barème : les cumuls demandés, sur les deux formules ─────────────────
+  // ── Barème : les cumuls demandés, sur la formule unique à 40 € ─────────────
   console.log('1. Barème')
-  check('40 € : 20 / 40 / 100', [1, 2, 3].every((p, i) => commissionCumulee('qr_nfc', p as 1 | 2 | 3) === [20, 40, 100][i]))
-  check('35 € : 17,5 / 35 / 87,5', [1, 2, 3].every((p, i) => commissionCumulee('qr', p as 1 | 2 | 3) === [17.5, 35, 87.5][i]))
-  check('versements 40 € : 20 + 20 + 60', [1, 2, 3].every((p, i) => montantCommission('qr_nfc', p as 1 | 2 | 3) === [20, 20, 60][i]))
+  check('40 € : 20 / 40 / 100', [1, 2, 3].every((p, i) => commissionCumulee(p as 1 | 2 | 3) === [20, 40, 100][i]))
+  check('versements 40 € : 20 + 20 + 60', [1, 2, 3].every((p, i) => montantCommission(p as 1 | 2 | 3) === [20, 20, 60][i]))
 
   const email = `e2e-paliers-${RUN}@example.com`
   const { data: created, error: userErr } = await admin.auth.admin.createUser({ email, password: `E2e-${RUN}-pw!`, email_confirm: true })

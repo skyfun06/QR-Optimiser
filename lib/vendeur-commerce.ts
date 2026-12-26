@@ -6,18 +6,13 @@
 export const OFFRE = { label: 'ScanAvis', prixMensuel: 40 } as const
 
 /**
- * Anciennes formules encore présentes en base (`businesses.formule`,
- * `ventes.formule`) : `qr` (35 €) et `qr_nfc` (40 €). On les lit toujours,
- * elles ne changent plus rien. Les nouvelles lignes reçoivent `qr_nfc`, qui
- * correspond à l'offre complète.
+ * Anciennes valeurs encore présentes en base (`businesses.formule`,
+ * `ventes.formule`) : `qr` et `qr_nfc`. On les lit toujours, elles ne
+ * changent plus rien. Les nouvelles lignes reçoivent `qr_nfc`, qui correspond
+ * à l'offre complète.
  */
 export type Formule = 'qr' | 'qr_nfc'
 export const FORMULE_OFFRE: Formule = 'qr_nfc'
-
-export const FORMULES: Record<Formule, { label: string; prixMensuel: number }> = {
-  qr: { label: 'Essentiel', prixMensuel: 35 },
-  qr_nfc: { label: 'Premium', prixMensuel: 40 },
-}
 
 /**
  * Barème vendeur : gain CUMULÉ, en multiple de l'abonnement mensuel, quand le
@@ -31,15 +26,15 @@ export const PALIERS_COMMISSION = [
 
 export type PartCommission = (typeof PALIERS_COMMISSION)[number]['part']
 
-/** Gain cumulé (€) d'une formule une fois le palier atteint. */
-export function commissionCumulee(formule: Formule, part: PartCommission): number {
+/** Gain cumulé (€) d'une vente une fois le palier atteint (20, 40 puis 100 € à 40 €/mois). */
+export function commissionCumulee(part: PartCommission): number {
   const palier = PALIERS_COMMISSION.find((p) => p.part === part)!
-  return FORMULES[formule].prixMensuel * palier.multiple
+  return OFFRE.prixMensuel * palier.multiple
 }
 
 /** Montant (€) du seul versement d'un palier : l'écart avec le palier précédent. */
-export function montantCommission(formule: Formule, part: PartCommission): number {
-  return commissionCumulee(formule, part) - (part > 1 ? commissionCumulee(formule, (part - 1) as PartCommission) : 0)
+export function montantCommission(part: PartCommission): number {
+  return commissionCumulee(part) - (part > 1 ? commissionCumulee((part - 1) as PartCommission) : 0)
 }
 
 export function isFormule(value: unknown): value is Formule {

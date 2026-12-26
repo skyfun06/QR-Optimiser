@@ -7,7 +7,7 @@ import { InscrireCommerceForm } from '@/components/vendeurs/inscrire-commerce'
 import { ReclamerVenteForm } from '@/components/vendeurs/reclamer-vente'
 import { VendeurOutils } from '@/components/vendeurs/outils'
 import { CHAPITRES } from '@/lib/vendeur-formation'
-import { PALIERS_COMMISSION, commissionCumulee, isFormule, montantCommission } from '@/lib/vendeur-commerce'
+import { OFFRE, PALIERS_COMMISSION, commissionCumulee, montantCommission } from '@/lib/vendeur-commerce'
 
 type Vendeur = {
   prenom: string | null
@@ -33,9 +33,8 @@ type Commission = {
 const eur = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
 const dateFmt = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })
 
-function formuleLabel(f: string): string {
-  return f === 'qr_nfc' ? 'Premium' : 'Essentiel'
-}
+// Formule unique : les anciennes valeurs (qr / qr_nfc) affichent toutes l'offre.
+const FORMULE_LABEL = `${OFFRE.label} ${OFFRE.prixMensuel} €`
 
 // Libellés commerce grand public.
 const COMMERCE_STATUT: Record<Vente['statut_commerce'], { label: string; cls: string }> = {
@@ -155,7 +154,6 @@ function GainsPanel({ gagne, aVerser, paye, aDebloquer }: { gagne: number; aVers
 
 function VenteCard({ vente, commissions }: { vente: Vente; commissions: Commission[] }) {
   const statut = COMMERCE_STATUT[vente.statut_commerce]
-  const formule = isFormule(vente.formule) ? vente.formule : null
 
   return (
     <div className="flex flex-col gap-3 p-4 bg-[#171717] border border-[#292929] rounded-2xl">
@@ -163,7 +161,7 @@ function VenteCard({ vente, commissions }: { vente: Vente; commissions: Commissi
         <div className="flex flex-col gap-0.5 min-w-0">
           <span className="font-semibold text-white truncate">{vente.business_nom || 'Commerce'}</span>
           <span className="text-xs text-[#8c8c8c]">
-            Signé le {dateFmt.format(new Date(vente.date_signature))} · {formuleLabel(vente.formule)}
+            Signé le {dateFmt.format(new Date(vente.date_signature))} · {FORMULE_LABEL}
           </span>
         </div>
         <span className={`shrink-0 text-[11px] px-2.5 py-1 rounded-full border ${statut.cls}`}>
@@ -175,14 +173,12 @@ function VenteCard({ vente, commissions }: { vente: Vente; commissions: Commissi
         {PALIERS_COMMISSION.map(({ part, mois }) => {
           const c = commissions.find((x) => x.part === part)
           const etat = versementEtat(c, vente.statut_commerce)
-          const montant = c ? Number(c.montant) : formule ? montantCommission(formule, part) : null
+          const montant = c ? Number(c.montant) : montantCommission(part)
           return (
             <div key={part} className="flex items-center justify-between gap-3">
               <div className="flex flex-col">
                 <span className="text-sm text-[#e5e5e5]">{mois === 1 ? '1er mois payé' : `${mois}ᵉ mois payé`}</span>
-                {formule && (
-                  <span className="text-[11px] text-[#6a6a6a]">{eur.format(commissionCumulee(formule, part))} gagnés au total</span>
-                )}
+                <span className="text-[11px] text-[#6a6a6a]">{eur.format(commissionCumulee(part))} gagnés au total</span>
               </div>
               <div className="flex flex-col items-end">
                 <span className={`text-sm font-medium ${etat.cls}`}>{etat.label}</span>
