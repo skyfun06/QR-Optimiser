@@ -104,7 +104,7 @@ export async function POST(req: NextRequest) {
             <p style="color: white; font-size: 16px; line-height: 1.6; margin-bottom: 0; white-space: pre-wrap;">"${safeMessage}"</p>
           </div>
 
-          <a href="${appUrl}/feedback-history"
+          <a href="${appUrl}/business/${business_id}/feedbacks"
              style="display: inline-block; background: #C9973A; color: #12100e; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">
             Voir dans le dashboard →
           </a>

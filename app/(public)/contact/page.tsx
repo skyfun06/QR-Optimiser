@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 
 type Status = "idle" | "loading" | "success" | "error";
 
@@ -40,16 +42,7 @@ export default function ContactPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#0d0d0d]">
-      <header className="fixed top-0 left-0 right-0 z-50 w-full py-4 md:py-6 bg-[#0c0c0c]/80 backdrop-blur-md border-b border-[#292929]">
-        <div className="w-full max-w-7xl mx-auto px-4 md:px-8 flex flex-row justify-between items-center">
-          <Link href="/" className="font-bold text-[#C9973A] text-sm transition-colors duration-200 hover:text-white">
-            ScanAvis
-          </Link>
-          <Link href="/" className="text-[#767676] text-xs transition-colors duration-200 hover:text-white">
-            ← Retour
-          </Link>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main className="w-full max-w-5xl mx-auto px-4 md:px-8 pt-32 pb-20 flex flex-col gap-12">
         <div className="flex flex-col gap-3 max-w-xl">
@@ -217,16 +210,7 @@ export default function ContactPage() {
         </div>
       </main>
 
-      <footer className="w-full max-w-7xl mx-auto px-4 md:px-8 py-8 flex flex-col justify-start items-start gap-4 border-t border-[#292929]">
-        <div className="flex flex-wrap gap-4 text-xs text-[#8c8c8c]">
-          <Link href="/mentions-legales" className="hover:text-white transition-colors duration-200">Mentions légales</Link>
-          <Link href="/cgu" className="hover:text-white transition-colors duration-200">CGU</Link>
-          <Link href="/confidentialite" className="hover:text-white transition-colors duration-200">Confidentialité</Link>
-          <Link href="/a-propos" className="hover:text-white transition-colors duration-200">À propos</Link>
-          <Link href="/contact" className="hover:text-white transition-colors duration-200">Contact</Link>
-        </div>
-        <p className="text-xs text-[#8c8c8c]">© 2026 ScanAvis · Fait en France</p>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

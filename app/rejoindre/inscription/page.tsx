@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { VENDEUR_QUESTIONS } from '@/lib/vendeur-questions'
 import { AdresseAutocomplete, type AdresseChoisie } from '@/components/vendeurs/adresse-autocomplete'
+import { TermsNotice } from '@/components/terms-notice'
 
 const inputClass =
   'w-full min-h-[46px] bg-[#292929] px-4 py-3 rounded-xl text-sm md:text-base text-[#e5e5e5] placeholder:text-[#5c5c5c] focus:outline-none focus:ring-1 focus:ring-gold transition-all duration-200'
@@ -220,6 +221,7 @@ export default function VendeurInscriptionPage() {
             >
               {loading ? 'Envoi…' : 'Envoyer ma candidature'}
             </button>
+            <TermsNotice action="En envoyant ta candidature, tu acceptes" />
             <button
               type="button"
               onClick={() => {

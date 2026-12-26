@@ -167,6 +167,9 @@ export function InscrireCommerceForm({ onClose }: { onClose: (reload?: boolean) 
                   <span className={`text-sm ${selected ? 'text-gold' : 'text-[#8c8c8c]'}`}>
                     {info.prixMensuel} €/mois
                   </span>
+                  <span className="text-xs text-[#8c8c8c]">
+                    {f === 'qr_nfc' ? 'Avis Google + carte de fidélité + plaque NFC' : 'Avis Google uniquement'}
+                  </span>
                 </button>
               )
             })}

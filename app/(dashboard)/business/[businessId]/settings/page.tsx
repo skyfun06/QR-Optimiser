@@ -495,8 +495,28 @@ export default function SettingsPage() {
                 </div>
               ) : subscriptionStatus === 'canceling' ? (
                 <p className="text-sm text-[#8c8c8c]">Votre abonnement sera annulé à la fin de la période en cours.</p>
+              ) : subscriptionStatus === 'trial' ? (
+                <div className="flex items-center justify-between gap-3 flex-wrap">
+                  <span className="inline-flex items-center gap-2 text-sm text-[#e5e5e5]">
+                    <span className="w-2 h-2 rounded-full bg-gold" /> Essai en cours · aucun prélèvement
+                  </span>
+                  <a
+                    href="/subscription"
+                    className="min-h-[42px] inline-flex items-center border border-[#C9973A66] text-gold hover:bg-[#C9973A14] rounded-xl px-4 py-2 text-sm transition-colors"
+                  >
+                    Choisir ma formule
+                  </a>
+                </div>
               ) : (
-                <p className="text-sm text-[#8c8c8c]">Aucun abonnement actif.</p>
+                <div className="flex items-center justify-between gap-3 flex-wrap">
+                  <p className="text-sm text-[#8c8c8c]">Aucun abonnement actif.</p>
+                  <a
+                    href="/subscription"
+                    className="min-h-[42px] inline-flex items-center border border-[#C9973A66] text-gold hover:bg-[#C9973A14] rounded-xl px-4 py-2 text-sm transition-colors"
+                  >
+                    Choisir ma formule
+                  </a>
+                </div>
               )}
             </div>
 

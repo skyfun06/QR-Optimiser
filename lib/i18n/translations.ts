@@ -30,6 +30,7 @@ export type Translations = {
     placeholder: string
     submit: string
     submitting: string
+    error: string
     skip: string
     or: string
     googleCta: string
@@ -76,6 +77,7 @@ export const translations: Record<Lang, Translations> = {
       placeholder: 'Décrivez votre expérience…',
       submit: 'Envoyer mon retour',
       submitting: 'Envoi…',
+      error: 'Votre retour n’a pas pu être envoyé. Vérifiez votre connexion et réessayez.',
       skip: 'Passer sans laisser de commentaire',
       or: 'ou',
       googleCta: 'Laisser plutôt un avis public sur Google',
@@ -120,6 +122,7 @@ export const translations: Record<Lang, Translations> = {
       placeholder: 'Describe your experience…',
       submit: 'Send my feedback',
       submitting: 'Sending…',
+      error: 'Your feedback could not be sent. Check your connection and try again.',
       skip: 'Skip without leaving a comment',
       or: 'or',
       googleCta: 'Post a public review on Google instead',

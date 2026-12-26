@@ -28,7 +28,7 @@ function getContactEmailHtml(nom: string, email: string, message: string) {
         </div>
 
         <p style="margin:28px 0 0 0;color:#555;font-size:12px;">
-          Reçu via le formulaire de contact ScanAvis — <a href="https://qr-optimiser.vercel.app/contact" style="color:#C9973A;text-decoration:none;">qr-optimiser.vercel.app/contact</a>
+          Reçu via le formulaire de contact ScanAvis — <a href="https://www.qrscanavis.fr/contact" style="color:#C9973A;text-decoration:none;">qrscanavis.fr/contact</a>
         </p>
       </div>
     </div>

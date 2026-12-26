@@ -4,6 +4,9 @@ export const metadata = {
   title: 'Votre accès ScanAvis',
 }
 
+// Page vers laquelle le proxy renvoie un commerce sans accès (essai terminé,
+// abonnement résilié ou compte suspendu). Le chemin principal est l'activation
+// de l'abonnement : /subscription gère la fin d'essai (choix de la formule).
 export default function EssaiTerminePage() {
   return (
     <div className="w-full min-h-screen flex flex-col justify-center items-center gap-4 px-4 py-8">
@@ -13,16 +16,22 @@ export default function EssaiTerminePage() {
             Votre accès est en pause
           </h1>
           <p className="text-sm md:text-base text-[#c7c7c7] leading-relaxed">
-            Votre tableau de bord n&apos;est plus accessible pour le moment.
-            Vos données sont conservées : dès la réactivation, vous retrouvez
-            tout à l&apos;identique.
+            Votre essai est terminé ou votre abonnement n&apos;est plus actif.
+            Vos données sont conservées : choisissez votre formule et vous
+            retrouvez tout à l&apos;identique.
           </p>
         </div>
 
         <div className="w-full flex flex-col gap-3">
           <Link
-            href="/contact"
+            href="/subscription"
             className="w-full min-h-[48px] flex justify-center items-center gap-2 bg-gold text-[#12100e] font-semibold rounded-2xl py-3 transition-all hover:brightness-110 active:scale-[0.98]"
+          >
+            Choisir ma formule
+          </Link>
+          <Link
+            href="/contact"
+            className="w-full min-h-[44px] flex justify-center items-center rounded-2xl border border-[#292929] text-sm text-[#c7c7c7] hover:text-white hover:border-[#3a3a3a] transition-colors"
           >
             Nous contacter
           </Link>

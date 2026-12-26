@@ -19,6 +19,7 @@ function FeedbackContent() {
   const [selectedChips, setSelectedChips] = useState<ChipKey[]>([])
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
+  const [submitError, setSubmitError] = useState(false)
   const [googleReviewUrl, setGoogleReviewUrl] = useState<string | null>(null)
 
   // On récupère l'URL Google du commerce pour pouvoir, conformément à la loi
@@ -48,6 +49,7 @@ function FeedbackContent() {
 
   async function handleSubmit() {
     setLoading(true)
+    setSubmitError(false)
 
     // On enregistre les catégories en FRANÇAIS canonique, quelle que soit la
     // langue affichée au client : le dashboard commerçant reste en français.
@@ -57,18 +59,24 @@ function FeedbackContent() {
 
     const ratingValue = Number(rating)
 
-    const { data, error } = await supabase.from('feedback').insert({
+    const { error } = await supabase.from('feedback').insert({
       business_id: businessId,
       rating: ratingValue,
       message: fullMessage,
     })
 
-    console.log('data:', data)
-    console.log('error:', error)
+    // Échec d'enregistrement : on reste sur la page pour que le client puisse
+    // réessayer, au lieu de perdre son message en le remerciant quand même.
+    if (error) {
+      console.error('[feedback] insertion failed:', error.message)
+      setSubmitError(true)
+      setLoading(false)
+      return
+    }
 
     // Notification email au commerçant pour les feedbacks négatifs (1-3 étoiles)
     // On n'attend pas la réponse et on avale toute erreur : la redirection /merci ne doit jamais être bloquée.
-    if (!error && businessId && ratingValue >= 1 && ratingValue <= 3 && fullMessage) {
+    if (businessId && ratingValue >= 1 && ratingValue <= 3 && fullMessage) {
       try {
         await fetch('/api/notify-feedback', {
           method: 'POST',
@@ -168,6 +176,7 @@ function FeedbackContent() {
         >
           {loading ? t.feedback.submitting : t.feedback.submit}
         </button>
+        {submitError && <p role="alert" className="text-sm text-red-400 text-center">{t.feedback.error}</p>}
 
         {/* Bouton passer */}
         <button
