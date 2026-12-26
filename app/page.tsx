@@ -748,7 +748,7 @@ export default function Home() {
                   </div>
                   <p className="text-[#bdbdbd] text-sm font-semibold">Fidélité</p>
                 </div>
-                <p className="text-gold text-xs bg-[#C9973A1a] border border-[#C9973A33] rounded-full px-2.5 py-1 font-bold">Premium</p>
+                <p className="text-gold text-xs bg-[#C9973A1a] border border-[#C9973A33] rounded-full px-2.5 py-1 font-bold">Incluse</p>
               </div>
               <p className="mt-6 text-5xl md:text-6xl font-bold leading-none" data-counter="132">132</p>
               <p className="mt-3 text-sm md:text-[15px] text-[#c7c7c7] leading-snug">clients <span className="text-gold font-medium">reviennent</span> pour remplir leur carte</p>
@@ -986,7 +986,7 @@ export default function Home() {
                 <p className="text-2xl text-[#292929] font-bold">02</p>
               </div>
               <div className="flex flex-col items-start">
-                <p className="text-2xl font-bold flex items-center gap-2">Tampon <span className="text-[10px] font-bold text-gold bg-[#C9973A1a] border border-[#C9973A40] rounded-full px-2 py-0.5">Premium</span></p>
+                <p className="text-2xl font-bold flex items-center gap-2">Tampon</p>
                 <p className="text-[#8c8c8c] text-sm">Sa <span className="text-gold">carte de fidélité</span> s&apos;ouvre et se tamponne toute seule. Un passage = un tampon, qu&apos;il laisse un avis ou non.</p>
               </div>
               <div className="w-full flex flex-row justify-start items-center gap-1.5">
@@ -1050,7 +1050,7 @@ export default function Home() {
 
         {/* ══════════════ FIDÉLITÉ ══════════════ */}
         <section id="fidelite" className="w-full max-w-7xl mx-auto px-4 md:px-8 flex flex-col justify-start items-start py-12 md:py-16 gap-6 md:gap-8">
-          <p className="inline-flex items-center gap-2 text-[#8c8c8c] uppercase text-xs font-bold tracking-[1px]">Programme de fidélité <span className="normal-case tracking-normal text-[10px] font-bold text-[#0d0d0d] bg-gold rounded-full px-2 py-0.5">Premium</span></p>
+          <p className="inline-flex items-center gap-2 text-[#8c8c8c] uppercase text-xs font-bold tracking-[1px]">Programme de fidélité</p>
           <div className="flex flex-col gap-3 max-w-3xl">
             <h2 className="section-title">Le même QR code. <span className="text-gold">Une carte de fidélité en plus.</span></h2>
             <p className="text-[#8c8c8c] text-sm md:text-base">À chaque passage, le client scanne votre QR code et sa carte se tamponne toute seule, directement sur son téléphone. Vous choisissez les récompenses, il revient les chercher.</p>
@@ -1147,12 +1147,12 @@ export default function Home() {
               ))}
             </div>
           </div>
-          <p className="w-full text-xs text-[#8c8c8c] text-center">Inclus dans la formule Premium · Offert pendant vos 30 jours d&apos;essai · Activable en 1 clic depuis votre tableau de bord</p>
+          <p className="w-full text-xs text-[#8c8c8c] text-center">Incluse dans l&apos;abonnement · Dès vos 30 jours d&apos;essai · Activable en 1 clic depuis votre tableau de bord</p>
         </section>
 
         {/* ══════════════ TOUT-EN-UN ══════════════ */}
         <section id="outils" className="w-full max-w-7xl mx-auto px-4 md:px-8 flex flex-col justify-start items-start py-12 md:py-16 gap-6 md:gap-8">
-          <p className="text-[#8c8c8c] uppercase text-xs font-bold tracking-[1px]">Dans chaque formule</p>
+          <p className="text-[#8c8c8c] uppercase text-xs font-bold tracking-[1px]">Tout est inclus</p>
           <div className="flex flex-col gap-3 max-w-3xl">
             <h2 className="section-title">Une seule plateforme. <span className="text-gold">Tout ce qu&apos;il faut pour briller.</span></h2>
             <p className="text-[#8c8c8c] text-sm md:text-base">Au-delà des avis et de la fidélité, ScanAvis vous donne les outils pour être vu, rassurer et garder la main.</p>
@@ -1181,7 +1181,7 @@ export default function Home() {
                 tag: "Affiche & plaque NFC",
                 title: "Prêt à poser dès votre inscription",
                 desc: "Pas de graphiste, pas d'imprimeur à chercher : votre support est généré pour vous, à votre nom.",
-                points: ["Affiche avec votre QR code, à imprimer", "Plaque NFC (Premium) : le client approche son téléphone, c'est ouvert", "Avis et tampon de fidélité (Premium) depuis le même support"],
+                points: ["Affiche avec votre QR code, à imprimer", "Plaque NFC : le client approche son téléphone, c'est ouvert", "Avis et tampon de fidélité depuis le même support"],
                 visual: (
                   <div className="w-full flex items-center gap-3 rounded-xl bg-[#0f0f0f] border border-[#292929] px-4 py-3">
                     <div className="w-[44px] h-[44px] shrink-0 flex justify-center items-center rounded-lg border border-[#C9973A55] bg-[#C9973A14]">
@@ -1270,7 +1270,7 @@ export default function Home() {
                 <div className="w-full flex flex-col justify-start items-start gap-2">
                   <div className="w-full flex flex-row justify-between items-center">
                     <p className="text-[#8c8c8c] text-[10px]">Coût</p>
-                    <p className="text-xs">dès 35€/mois</p>
+                    <p className="text-xs">40€/mois</p>
                   </div>
                   <div className="w-full h-[8px] bg-[#202121] rounded-full overflow-hidden">
                     <div className="h-[8px] bg-[#873232] rounded-full anim-bar" data-bar="15%" />
@@ -1321,123 +1321,72 @@ export default function Home() {
         {/* ══════════════ TARIFS ══════════════ */}
         <section id="tarifs" className="w-full max-w-7xl mx-auto flex flex-col justify-start items-center py-12 md:py-16 px-4 sm:px-8 lg:px-12 gap-6 md:gap-8">
           <div className="w-full flex flex-col justify-start items-start gap-2">
-            <p className="text-[#8c8c8c] uppercase text-xs font-bold tracking-[1px]">Nos Tarifs</p>
-            <h2 className="section-title">Deux formules. <span className="text-gold">Un mois pour essayer.</span></h2>
-            <p className="text-[#8c8c8c] text-sm max-w-2xl">Pendant 30 jours, vous profitez de tout, carte de fidélité comprise. Aucun prélèvement pendant l&apos;essai : à la fin, vous choisissez votre formule. Sans engagement.</p>
+            <p className="text-[#8c8c8c] uppercase text-xs font-bold tracking-[1px]">Notre Tarif</p>
+            <h2 className="section-title">Une seule formule. <span className="text-gold">Tout compris.</span></h2>
+            <p className="text-[#8c8c8c] text-sm max-w-2xl">Avis Google, carte de fidélité et plaque NFC : pas d&apos;options à choisir, tout est inclus. 30 jours pour essayer, sans engagement.</p>
           </div>
 
-          {/* Bandeau essai : un mois complet sur l'abonnement, pas une formule gratuite au rabais */}
-          <div data-animate data-delay="0" className="glass w-full max-w-5xl flex flex-col sm:flex-row items-start sm:items-center gap-4 rounded-2xl px-5 py-4">
-            <div className="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center bg-[#C9973A1f] border border-[#C9973A55]">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gold"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm md:text-base font-semibold text-white">30 jours d&apos;essai, toutes fonctionnalités incluses</p>
-              <p className="text-xs md:text-sm text-[#a3a3a3]">Carte bancaire demandée à l&apos;inscription, aucun prélèvement pendant l&apos;essai. L&apos;abonnement ne démarre que si vous l&apos;activez.</p>
-            </div>
-            <a href="/signup" className="btn-cta shrink-0 w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-gold px-5 text-sm font-semibold text-black">
-              Démarrer l&apos;essai
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </a>
-          </div>
+          {/* Formule unique : prix + CTA à gauche, tout ce qui est inclus à droite */}
+          <div data-animate data-delay="0" className="pro-card w-full max-w-5xl grid grid-cols-1 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] bg-[#171717] rounded-2xl border">
+            <span aria-hidden className="pointer-events-none absolute top-0 left-0 h-full w-1/3 animate-sheen" style={{ background: "linear-gradient(100deg, transparent, rgba(201,151,58,0.10), transparent)", animationDuration: "7s" }} />
 
-          <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 justify-center items-stretch gap-3 md:gap-4">
-            {/* Formule Essentiel */}
-            <div data-animate data-delay="0" className="card-hover w-full flex flex-col justify-between items-start p-5 md:p-8 bg-[#171717] rounded-2xl border border-[#292929] gap-8">
-              <div className="w-full flex flex-col items-start gap-7">
+            <div className="relative flex flex-col justify-between gap-8 p-5 md:p-8 border-b md:border-b-0 md:border-r border-[#C9973A33]">
+              <div className="flex flex-col gap-6">
                 <div className="flex flex-col items-start gap-1">
-                  <p className="text-[#e5e5e5] uppercase text-xs font-bold tracking-[1px]">Essentiel</p>
-                  <p className="text-[#8c8c8c] text-[12px]">Plus d&apos;avis Google, sans effort</p>
+                  <p className="text-gold uppercase text-xs font-bold tracking-[1px]">ScanAvis</p>
+                  <p className="text-[#a3a3a3] text-[12px]">Plus d&apos;avis <span className="text-white">et</span> des clients qui reviennent</p>
                 </div>
-                <div className="flex flex-col justify-start items-start gap-2">
-                  <h3 className="text-5xl font-bold">35€<span className="text-sm text-[#8c8c8c] font-light">/mois</span></h3>
+                <div className="flex flex-col items-start gap-2">
+                  <h3 className="text-6xl font-bold">40€<span className="text-sm text-[#8c8c8c] font-light">/mois</span></h3>
                   <p className="text-[#8c8c8c] text-xs">Après 30 jours d&apos;essai · sans engagement</p>
                 </div>
-                <div className="w-full flex flex-col justify-start items-start gap-2.5">
-                  {[
-                    "Votre QR code + affiche prête à poser",
-                    "Avis Google, automatiquement",
-                    "Avis négatifs captés en privé",
-                    "Widget avis pour votre site (4 formats)",
-                    "Tableau de bord, export PDF & bilan mensuel",
-                    "Parrainage : -20 % par filleul abonné",
-                  ].map((f) => (
-                    <div key={f} className="flex flex-row justify-start items-center gap-3">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gold shrink-0"><path d="M20 6 9 17l-5-5"/></svg>
-                      <p className="text-sm">{f}</p>
-                    </div>
-                  ))}
-                  {[
-                    "Carte de fidélité digitale",
-                    "Plaque NFC sans contact",
-                  ].map((f) => (
-                    <div key={f} className="flex flex-row justify-start items-center gap-3">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[#4a4a4a] shrink-0"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-                      <p className="text-sm text-[#6b6b6b]">{f} <span className="text-[11px] text-[#8c8c8c]">· Premium</span></p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <a href="/signup" className="w-full min-h-[48px] flex flex-row justify-center items-center text-sm gap-2 font-medium py-2 border border-[#292929] rounded-xl transition-colors duration-200 hover:bg-gold hover:text-black hover:border-gold">
-                Essayer 30 jours
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-              </a>
-            </div>
-
-            {/* Formule Premium — argument n°1 : la carte de fidélité */}
-            <div data-animate data-delay="100" className="pro-card w-full flex flex-col justify-between items-start p-5 md:p-8 bg-[#171717] rounded-2xl border gap-8">
-              <span aria-hidden className="pointer-events-none absolute top-0 left-0 h-full w-1/3 animate-sheen" style={{ background: "linear-gradient(100deg, transparent, rgba(201,151,58,0.10), transparent)", animationDuration: "7s" }} />
-              <div className="relative w-full flex flex-col items-start gap-7">
-                <div className="w-full flex flex-row justify-between items-start gap-3">
-                  <div className="flex flex-col items-start gap-1">
-                    <p className="text-gold uppercase text-xs font-bold tracking-[1px]">Premium</p>
-                    <p className="text-[#a3a3a3] text-[12px]">Plus d&apos;avis <span className="text-white">et</span> des clients qui reviennent</p>
-                  </div>
-                  <span className="text-[#0d0d0d] py-0.5 px-2 bg-gold rounded-full text-[10px] font-bold whitespace-nowrap">Recommandé</span>
-                </div>
-                <div className="flex flex-col justify-start items-start gap-2">
-                  <h3 className="text-5xl font-bold">40€<span className="text-sm text-[#8c8c8c] font-light">/mois</span></h3>
-                  <p className="text-[#8c8c8c] text-xs">Après 30 jours d&apos;essai · sans engagement</p>
-                </div>
-
-                {/* Mise en avant : carte de fidélité */}
-                <div className="w-full flex flex-col gap-3 rounded-2xl border border-[#C9973A55] bg-[#C9973A0f] p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gold"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
-                      <p className="text-sm font-semibold text-white">Carte de fidélité digitale</p>
-                    </div>
-                    <span className="text-[10px] font-bold text-gold uppercase tracking-[1px]">Exclusif</span>
-                  </div>
-                  <div className="grid grid-cols-10 gap-1">
-                    {Array.from({ length: 10 }).map((_, i) => (
-                      <div key={i} className={`aspect-square rounded-md flex items-center justify-center text-[10px] ${i < 6 ? "bg-[#C9973A24] border border-[#C9973A80] text-gold" : i === 6 ? "slot-loop border border-dashed text-gold" : "border border-dashed border-[#3a3a3a]"}`}>
-                        {i < 6 ? <span className="stamp" style={{ animationDelay: `${300 + i * 90}ms` }}>★</span> : i === 6 ? <span aria-hidden className="stamp-loop">★</span> : ""}
-                      </div>
-                    ))}
-                  </div>
-                  <p className="text-xs text-[#c7c7c7] leading-snug">Un tampon à chaque passage, vos récompenses, vos règles. Vos clients reviennent, sans appli ni carte papier.</p>
-                </div>
-
-                <div className="w-full flex flex-col justify-start items-start gap-2.5">
-                  {[
-                    { t: "Plaque NFC « Avis Google » incluse", strong: true },
-                    { t: "Un geste sans contact : avis + tampon en 1 s", strong: false },
-                    { t: "Tout ce qu'inclut l'Essentiel", strong: false },
-                    { t: "Statistiques de fidélité dans votre tableau de bord", strong: false },
-                    { t: "Support prioritaire", strong: false },
-                  ].map((f) => (
-                    <div key={f.t} className="flex flex-row justify-start items-center gap-3">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gold shrink-0"><path d="M20 6 9 17l-5-5"/></svg>
-                      <p className={`text-sm ${f.strong ? "text-gold font-medium" : ""}`}>{f.t}</p>
-                    </div>
-                  ))}
+                <div className="w-full flex items-start gap-3 rounded-xl border border-[#C9973A40] bg-[#C9973A0f] px-4 py-3">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gold shrink-0 mt-0.5"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
+                  <p className="text-xs text-[#c7c7c7] leading-snug"><span className="text-white font-semibold">30 jours offerts, tout inclus.</span> Carte bancaire demandée à l&apos;inscription, aucun prélèvement pendant l&apos;essai.</p>
                 </div>
               </div>
               <a href="/signup" className="btn-cta relative w-full min-h-[48px] flex flex-row justify-center items-center text-sm text-[#0d0d0d] font-semibold gap-2 bg-gold py-2 border border-gold rounded-xl transition-colors duration-200 hover:opacity-90">
-                Essayer le Premium 30 jours
+                Essayer 30 jours gratuitement
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
               </a>
+            </div>
+
+            <div className="relative flex flex-col gap-5 p-5 md:p-8">
+              {/* Mise en avant : carte de fidélité */}
+              <div className="w-full flex flex-col gap-3 rounded-2xl border border-[#C9973A55] bg-[#C9973A0f] p-4">
+                <div className="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gold"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
+                  <p className="text-sm font-semibold text-white">Carte de fidélité digitale</p>
+                </div>
+                <div className="grid grid-cols-10 gap-1">
+                  {Array.from({ length: 10 }).map((_, i) => (
+                    <div key={i} className={`aspect-square rounded-md flex items-center justify-center text-[10px] ${i < 6 ? "bg-[#C9973A24] border border-[#C9973A80] text-gold" : i === 6 ? "slot-loop border border-dashed text-gold" : "border border-dashed border-[#3a3a3a]"}`}>
+                      {i < 6 ? <span className="stamp" style={{ animationDelay: `${300 + i * 90}ms` }}>★</span> : i === 6 ? <span aria-hidden className="stamp-loop">★</span> : ""}
+                    </div>
+                  ))}
+                </div>
+                <p className="text-xs text-[#c7c7c7] leading-snug">Un tampon à chaque passage, vos récompenses, vos règles. Vos clients reviennent, sans appli ni carte papier.</p>
+              </div>
+
+              <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
+                {[
+                  { t: "Plaque NFC « Avis Google » incluse", strong: true },
+                  { t: "QR code + affiche prête à poser", strong: false },
+                  { t: "Avis Google, automatiquement", strong: false },
+                  { t: "Avis négatifs captés en privé", strong: false },
+                  { t: "Avis + tampon en 1 geste sans contact", strong: false },
+                  { t: "Widget avis pour votre site (4 formats)", strong: false },
+                  { t: "Tableau de bord, export PDF & bilan mensuel", strong: false },
+                  { t: "Statistiques de fidélité", strong: false },
+                  { t: "Parrainage : -20 % par filleul abonné", strong: false },
+                  { t: "Support prioritaire", strong: false },
+                ].map((f) => (
+                  <div key={f.t} className="flex flex-row justify-start items-start gap-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gold shrink-0 mt-[3px]"><path d="M20 6 9 17l-5-5"/></svg>
+                    <p className={`text-sm ${f.strong ? "text-gold font-medium" : ""}`}>{f.t}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
           <p className="w-full text-xs text-[#8c8c8c] text-center flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
@@ -1503,10 +1452,10 @@ export default function Home() {
               </div>
               <div className="w-full flex flex-col gap-3">
                 {[
-                  { f: 1, gain: 7, w: "20%" },
-                  { f: 2, gain: 14, w: "40%" },
-                  { f: 3, gain: 21, w: "60%" },
-                  { f: 5, gain: 35, w: "100%", highlight: true },
+                  { f: 1, gain: 8, w: "20%" },
+                  { f: 2, gain: 16, w: "40%" },
+                  { f: 3, gain: 24, w: "60%" },
+                  { f: 5, gain: 40, w: "100%", highlight: true },
                 ].map((r) => (
                   <div key={r.f} className="w-full flex flex-col gap-1.5">
                     <div className="w-full flex justify-between items-baseline">
@@ -1522,9 +1471,9 @@ export default function Home() {
               <hr className="h-[1px] w-full text-[#262626]" />
               <div className="flex flex-col gap-1">
                 <p className="text-3xl font-bold">5 filleuls <span className="text-gold">= 0€</span></p>
-                <p className="text-sm text-[#a3a3a3]">votre formule Essentiel ne vous coûte plus rien, tous les mois. Au-delà, le surplus reste en crédit sur vos factures suivantes.</p>
+                <p className="text-sm text-[#a3a3a3]">votre abonnement ne vous coûte plus rien, tous les mois. Au-delà, le surplus reste en crédit sur vos factures suivantes.</p>
               </div>
-              <p className="text-xs text-[#8c8c8c]">Simulation avec des filleuls abonnés à la formule Essentiel (35 €/mois).</p>
+              <p className="text-xs text-[#8c8c8c]">Simulation avec des filleuls abonnés (40 €/mois).</p>
             </div>
           </div>
         </section>
@@ -1545,19 +1494,15 @@ export default function Home() {
               },
               {
                 q: "Comment fonctionne la carte de fidélité ?",
-                a: "Vous définissez vos paliers (ex. café offert au 5e passage). À chaque visite, le client scanne et reçoit un tampon, un seul par jour. Quand il atteint un palier, il vous montre sa récompense au comptoir. La carte est incluse dans la formule Premium, et offerte pendant tout l'essai.",
+                a: "Vous définissez vos paliers (ex. café offert au 5e passage). À chaque visite, le client scanne et reçoit un tampon, un seul par jour. Quand il atteint un palier, il vous montre sa récompense au comptoir. La carte est incluse dans l'abonnement, essai compris.",
               },
               {
-                q: "Quelle différence entre Essentiel et Premium ?",
-                a: "L'Essentiel (35 €/mois) vous apporte les avis Google : QR code, retours privés, widget et tableau de bord. Le Premium (40 €/mois) ajoute la carte de fidélité digitale et une plaque NFC sans contact pour votre comptoir.",
-              },
-              {
-                q: "Et si je passe du Premium à l'Essentiel ?",
-                a: "Votre carte de fidélité est simplement mise en pause : vos clients ne la voient plus, mais leurs tampons et vos paliers sont conservés. Repassez en Premium et tout revient, exactement où vous en étiez.",
+                q: "Qu'est-ce qui est inclus dans les 40 €/mois ?",
+                a: "Tout : QR code et affiche, plaque NFC sans contact, avis Google, retours privés, carte de fidélité digitale, widget pour votre site et tableau de bord. Une seule formule, pas d'options payantes.",
               },
               {
                 q: "Comment fonctionne le parrainage ?",
-                a: "Pour chaque commerçant parrainé et abonné, 20 % de son abonnement sont déduits automatiquement de votre facture, chaque mois, tant qu'il reste client. 5 filleuls suffisent à couvrir entièrement une formule Essentiel.",
+                a: "Pour chaque commerçant parrainé et abonné, 20 % de son abonnement sont déduits automatiquement de votre facture, chaque mois, tant qu'il reste client. 5 filleuls suffisent à couvrir entièrement votre abonnement.",
               },
               {
                 q: "Combien de temps pour être opérationnel ?",
