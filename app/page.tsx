@@ -140,11 +140,15 @@ const STYLES = `
   /* ── Titres de section : versions d'essai (sélecteur ?titres=a|b|c) ──
      Socle commun : même taille du haut au bas de la page. */
   .section-title {
-    font-size: clamp(1.75rem, 3.4vw, 3rem);
-    line-height: 1.1;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font-size: clamp(2.1rem, 4.6vw, 3.75rem);
+    line-height: 1.04;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
   }
+  /* La partie dorée passe à la ligne : deux temps, plus d'impact */
+  .section-title > .text-gold { text-shadow: 0 0 40px rgba(201,151,58,0.25); }
+  .section-title > .text-gold::before { content: "\\A"; white-space: pre; }
   /* B : le mot clé doré se surligne au passage, comme un feutre */
   [data-titres="b"] .section-title .text-gold {
     background: linear-gradient(transparent 60%, rgba(201,151,58,0.28) 60%, rgba(201,151,58,0.28) 92%, transparent 92%) no-repeat;
@@ -376,6 +380,40 @@ const TITRES = [
 ] as const;
 type Titres = (typeof TITRES)[number]["id"];
 
+const TARIFS = [
+  { id: "1", label: "1 · Carte centrée" },
+  { id: "2", label: "2 · Trois piliers" },
+] as const;
+type Tarif = (typeof TARIFS)[number]["id"];
+
+const ICON = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const PLAN_INCLUS = [
+  {
+    title: "Plus d'avis Google",
+    text: "Vos clients contents publient sur Google, les déçus vous écrivent en privé.",
+    points: ["Affiche QR code prête à poser", "Retours négatifs captés en privé", "Widget avis pour votre site"],
+    icon: <svg {...ICON}><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></svg>,
+  },
+  {
+    title: "Carte de fidélité",
+    text: "Un tampon à chaque passage, sur le téléphone du client. Sans appli.",
+    points: ["Vos récompenses, vos règles", "Aucune carte papier à imprimer", "Statistiques de fidélité"],
+    icon: <svg {...ICON}><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>,
+  },
+  {
+    title: "Plaque NFC incluse",
+    text: "Le client approche son téléphone : avis et tampon en une seconde.",
+    points: ["Incluse dans l'abonnement", "Fonctionne aussi en QR code", "Rien à installer"],
+    icon: <svg {...ICON}><path d="M6 8.32a7.43 7.43 0 0 1 0 7.36"/><path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58"/><path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8"/><path d="M16.37 2a20.16 20.16 0 0 1 0 20"/></svg>,
+  },
+  {
+    title: "Tableau de bord",
+    text: "Vos avis, vos retours et vos clients fidèles au même endroit, bilan mensuel compris.",
+    points: [],
+    icon: <svg {...ICON}><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>,
+  },
+];
+
 export default function Home() {
   const [feedIndex, setFeedIndex] = useState(0);
   /* Versions d'essai des titres : ?titres=a|b|c affiche le sélecteur (à retirer une fois validé) */
@@ -387,6 +425,20 @@ export default function Home() {
   const [picked, setPicked] = useState<Titres | null>(null);
   const showTitresSwitch = titresParam !== null;
   const titres: Titres = picked ?? (TITRES.find((t) => t.id === titresParam)?.id ?? "a");
+  const tarifParam = useSyncExternalStore(
+    () => () => {},
+    () => new URLSearchParams(window.location.search).get("tarif"),
+    () => null,
+  );
+  const [pickedTarif, setPickedTarif] = useState<Tarif | null>(null);
+  const showTarifSwitch = tarifParam !== null;
+  const tarif: Tarif = pickedTarif ?? (TARIFS.find((t) => t.id === tarifParam)?.id ?? "1");
+  const pickTarif = (t: Tarif) => {
+    setPickedTarif(t);
+    const url = new URL(window.location.href);
+    url.searchParams.set("tarif", t);
+    window.history.replaceState(null, "", url);
+  };
   const pickTitres = (t: Titres) => {
     setPicked(t);
     const url = new URL(window.location.href);
@@ -1051,7 +1103,7 @@ export default function Home() {
         {/* ══════════════ FIDÉLITÉ ══════════════ */}
         <section id="fidelite" className="w-full max-w-7xl mx-auto px-4 md:px-8 flex flex-col justify-start items-start py-12 md:py-16 gap-6 md:gap-8">
           <p className="inline-flex items-center gap-2 text-[#8c8c8c] uppercase text-xs font-bold tracking-[1px]">Programme de fidélité</p>
-          <div className="flex flex-col gap-3 max-w-3xl">
+          <div className="flex flex-col gap-3 max-w-4xl">
             <h2 className="section-title">Le même QR code. <span className="text-gold">Une carte de fidélité en plus.</span></h2>
             <p className="text-[#8c8c8c] text-sm md:text-base">À chaque passage, le client scanne votre QR code et sa carte se tamponne toute seule, directement sur son téléphone. Vous choisissez les récompenses, il revient les chercher.</p>
           </div>
@@ -1153,7 +1205,7 @@ export default function Home() {
         {/* ══════════════ TOUT-EN-UN ══════════════ */}
         <section id="outils" className="w-full max-w-7xl mx-auto px-4 md:px-8 flex flex-col justify-start items-start py-12 md:py-16 gap-6 md:gap-8">
           <p className="text-[#8c8c8c] uppercase text-xs font-bold tracking-[1px]">Tout est inclus</p>
-          <div className="flex flex-col gap-3 max-w-3xl">
+          <div className="flex flex-col gap-3 max-w-4xl">
             <h2 className="section-title">Une seule plateforme. <span className="text-gold">Tout ce qu&apos;il faut pour briller.</span></h2>
             <p className="text-[#8c8c8c] text-sm md:text-base">Au-delà des avis et de la fidélité, ScanAvis vous donne les outils pour être vu, rassurer et garder la main.</p>
           </div>
@@ -1320,75 +1372,90 @@ export default function Home() {
 
         {/* ══════════════ TARIFS ══════════════ */}
         <section id="tarifs" className="w-full max-w-7xl mx-auto flex flex-col justify-start items-center py-12 md:py-16 px-4 sm:px-8 lg:px-12 gap-6 md:gap-8">
-          <div className="w-full flex flex-col justify-start items-start gap-2">
-            <p className="text-[#8c8c8c] uppercase text-xs font-bold tracking-[1px]">Notre Tarif</p>
-            <h2 className="section-title">Une seule formule. <span className="text-gold">Tout compris.</span></h2>
-            <p className="text-[#8c8c8c] text-sm max-w-2xl">Avis Google, carte de fidélité et plaque NFC : pas d&apos;options à choisir, tout est inclus. 30 jours pour essayer, sans engagement.</p>
+          <div className="w-full flex flex-col items-center text-center gap-2">
+            <p className="text-[#8c8c8c] uppercase text-xs font-bold tracking-[1px]">Tarif</p>
+            <h2 className="section-title">Un prix. <span className="text-gold">Tout est inclus.</span></h2>
+            <p className="text-[#8c8c8c] text-sm max-w-xl">Pas de formule à comparer, pas d&apos;option cachée. Vous essayez tout pendant 30 jours, puis c&apos;est 40 € par mois.</p>
           </div>
 
-          {/* Formule unique : prix + CTA à gauche, tout ce qui est inclus à droite */}
-          <div data-animate data-delay="0" className="pro-card w-full max-w-5xl grid grid-cols-1 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] bg-[#171717] rounded-2xl border">
-            <span aria-hidden className="pointer-events-none absolute top-0 left-0 h-full w-1/3 animate-sheen" style={{ background: "linear-gradient(100deg, transparent, rgba(201,151,58,0.10), transparent)", animationDuration: "7s" }} />
-
-            <div className="relative flex flex-col justify-between gap-8 p-5 md:p-8 border-b md:border-b-0 md:border-r border-[#C9973A33]">
-              <div className="flex flex-col gap-6">
-                <div className="flex flex-col items-start gap-1">
-                  <p className="text-gold uppercase text-xs font-bold tracking-[1px]">ScanAvis</p>
-                  <p className="text-[#a3a3a3] text-[12px]">Plus d&apos;avis <span className="text-white">et</span> des clients qui reviennent</p>
-                </div>
-                <div className="flex flex-col items-start gap-2">
-                  <h3 className="text-6xl font-bold">40€<span className="text-sm text-[#8c8c8c] font-light">/mois</span></h3>
-                  <p className="text-[#8c8c8c] text-xs">Après 30 jours d&apos;essai · sans engagement</p>
-                </div>
-                <div className="w-full flex items-start gap-3 rounded-xl border border-[#C9973A40] bg-[#C9973A0f] px-4 py-3">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gold shrink-0 mt-0.5"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
-                  <p className="text-xs text-[#c7c7c7] leading-snug"><span className="text-white font-semibold">30 jours offerts, tout inclus.</span> Carte bancaire demandée à l&apos;inscription, aucun prélèvement pendant l&apos;essai.</p>
-                </div>
-              </div>
-              <a href="/signup" className="btn-cta relative w-full min-h-[48px] flex flex-row justify-center items-center text-sm text-[#0d0d0d] font-semibold gap-2 bg-gold py-2 border border-gold rounded-xl transition-colors duration-200 hover:opacity-90">
-                Essayer 30 jours gratuitement
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-              </a>
+          {/* Versions d'essai : ?tarif=1|2 affiche le sélecteur (à retirer une fois validé) */}
+          {showTarifSwitch && (
+            <div className="titres-switch flex items-center gap-1 rounded-full border border-[#C9973A66] bg-[#0d0d0dee] p-1 text-xs font-bold text-white">
+              {TARIFS.map((t) => (
+                <button key={t.id} type="button" aria-pressed={tarif === t.id} onClick={() => pickTarif(t.id)} className="whitespace-nowrap rounded-full px-3 py-1.5 transition-colors">
+                  {t.label}
+                </button>
+              ))}
             </div>
+          )}
 
-            <div className="relative flex flex-col gap-5 p-5 md:p-8">
-              {/* Mise en avant : carte de fidélité */}
-              <div className="w-full flex flex-col gap-3 rounded-2xl border border-[#C9973A55] bg-[#C9973A0f] p-4">
-                <div className="flex items-center gap-2.5">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gold"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
-                  <p className="text-sm font-semibold text-white">Carte de fidélité digitale</p>
-                </div>
-                <div className="grid grid-cols-10 gap-1">
-                  {Array.from({ length: 10 }).map((_, i) => (
-                    <div key={i} className={`aspect-square rounded-md flex items-center justify-center text-[10px] ${i < 6 ? "bg-[#C9973A24] border border-[#C9973A80] text-gold" : i === 6 ? "slot-loop border border-dashed text-gold" : "border border-dashed border-[#3a3a3a]"}`}>
-                      {i < 6 ? <span className="stamp" style={{ animationDelay: `${300 + i * 90}ms` }}>★</span> : i === 6 ? <span aria-hidden className="stamp-loop">★</span> : ""}
-                    </div>
-                  ))}
-                </div>
-                <p className="text-xs text-[#c7c7c7] leading-snug">Un tampon à chaque passage, vos récompenses, vos règles. Vos clients reviennent, sans appli ni carte papier.</p>
+          {tarif === "1" ? (
+            /* ── Version 1 : carte centrée, lecture de haut en bas ── */
+            <div className="pro-card w-full max-w-[520px] flex flex-col bg-[#171717] rounded-3xl border p-6 md:p-8 gap-6">
+              <span aria-hidden className="pointer-events-none absolute top-0 left-0 h-full w-1/3 animate-sheen" style={{ background: "linear-gradient(100deg, transparent, rgba(201,151,58,0.10), transparent)", animationDuration: "7s" }} />
+              <div className="relative flex flex-col items-center text-center gap-3">
+                <span className="text-[11px] font-bold text-gold bg-[#C9973A1a] border border-[#C9973A40] rounded-full px-3 py-1">30 jours d&apos;essai gratuit</span>
+                <p className="text-6xl md:text-7xl font-bold leading-none">40€<span className="text-base text-[#8c8c8c] font-light"> /mois</span></p>
+                <p className="text-sm text-[#a3a3a3]">Sans engagement · aucune option payante</p>
               </div>
-
-              <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
-                {[
-                  { t: "Plaque NFC « Avis Google » incluse", strong: true },
-                  { t: "QR code + affiche prête à poser", strong: false },
-                  { t: "Avis Google, automatiquement", strong: false },
-                  { t: "Avis négatifs captés en privé", strong: false },
-                  { t: "Avis + tampon en 1 geste sans contact", strong: false },
-                  { t: "Widget avis pour votre site (4 formats)", strong: false },
-                  { t: "Tableau de bord, export PDF & bilan mensuel", strong: false },
-                  { t: "Statistiques de fidélité", strong: false },
-                  { t: "Parrainage : -20 % par filleul abonné", strong: false },
-                  { t: "Support prioritaire", strong: false },
-                ].map((f) => (
-                  <div key={f.t} className="flex flex-row justify-start items-start gap-3">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gold shrink-0 mt-[3px]"><path d="M20 6 9 17l-5-5"/></svg>
-                    <p className={`text-sm ${f.strong ? "text-gold font-medium" : ""}`}>{f.t}</p>
+              <a href="/signup" className="btn-cta relative w-full min-h-[52px] flex justify-center items-center text-base text-[#0d0d0d] font-semibold gap-2 bg-gold rounded-xl transition-colors duration-200 hover:opacity-90">
+                Commencer l&apos;essai gratuit
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </a>
+              <div className="relative flex items-center gap-3">
+                <span className="h-px flex-1 bg-[#2a2a2a]" />
+                <p className="text-[11px] uppercase tracking-[1px] font-bold text-[#8c8c8c]">Ce qui est inclus</p>
+                <span className="h-px flex-1 bg-[#2a2a2a]" />
+              </div>
+              <ul className="relative flex flex-col gap-4">
+                {PLAN_INCLUS.map((p) => (
+                  <li key={p.title} className="flex items-start gap-3.5">
+                    <span className="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center bg-[#C9973A14] border border-[#C9973A40] text-gold">{p.icon}</span>
+                    <div className="flex flex-col gap-0.5">
+                      <p className="text-[15px] font-semibold text-white">{p.title}</p>
+                      <p className="text-[13px] text-[#a3a3a3] leading-snug">{p.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <p className="relative text-[11px] text-[#8c8c8c] text-center">Carte bancaire demandée à l&apos;inscription, aucun prélèvement pendant l&apos;essai.</p>
+            </div>
+          ) : (
+            /* ── Version 2 : trois piliers, puis une barre « les trois pour 40 € » ── */
+            <div className="w-full max-w-5xl flex flex-col gap-3">
+              <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-3">
+                {PLAN_INCLUS.slice(0, 3).map((p) => (
+                  <div key={p.title} className="card-hover flex flex-col gap-4 bg-[#171717] rounded-2xl border border-[#292929] p-5 md:p-6">
+                    <span className="w-11 h-11 rounded-xl flex items-center justify-center bg-[#C9973A14] border border-[#C9973A40] text-gold">{p.icon}</span>
+                    <div className="flex flex-col gap-1">
+                      <p className="text-lg font-bold text-white">{p.title}</p>
+                      <p className="text-sm text-[#a3a3a3] leading-snug">{p.text}</p>
+                    </div>
+                    <ul className="mt-auto flex flex-col gap-1.5 pt-2 border-t border-[#262626]">
+                      {p.points.map((pt) => (
+                        <li key={pt} className="flex items-start gap-2 text-[13px] text-[#c7c7c7]">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-gold shrink-0 mt-[3px]"><path d="M20 6 9 17l-5-5"/></svg>
+                          {pt}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 ))}
               </div>
+              <div className="pro-card w-full flex flex-col md:flex-row items-center justify-between gap-5 bg-[#171717] rounded-2xl border px-5 py-5 md:px-8">
+                <span aria-hidden className="pointer-events-none absolute top-0 left-0 h-full w-1/3 animate-sheen" style={{ background: "linear-gradient(100deg, transparent, rgba(201,151,58,0.10), transparent)", animationDuration: "7s" }} />
+                <div className="relative flex flex-col items-center md:items-start text-center md:text-left gap-1">
+                  <p className="text-sm text-[#a3a3a3]">Les trois, plus votre tableau de bord</p>
+                  <p className="text-4xl md:text-5xl font-bold leading-none">40€<span className="text-base text-[#8c8c8c] font-light"> /mois</span></p>
+                  <p className="text-xs text-[#8c8c8c]">Après 30 jours d&apos;essai gratuit · sans engagement · aucun prélèvement pendant l&apos;essai</p>
+                </div>
+                <a href="/signup" className="btn-cta relative w-full md:w-auto min-h-[52px] inline-flex justify-center items-center text-base text-[#0d0d0d] font-semibold gap-2 bg-gold rounded-xl px-7 transition-colors duration-200 hover:opacity-90">
+                  Commencer l&apos;essai gratuit
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </a>
+              </div>
             </div>
-          </div>
+          )}
           <p className="w-full text-xs text-[#8c8c8c] text-center flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
             <span className="inline-flex items-center gap-1.5">
               <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gold"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
