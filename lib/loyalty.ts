@@ -99,8 +99,8 @@ function inactiveState(): LoyaltyState {
  * Lecture seule — utilisable au rendu SSR (ne crée AUCUNE carte).
  *
  * `is_active` est le statut EFFECTIF : l'interrupteur du commerçant ET le droit
- * à la fidélité (essai en cours ou formule Premium, cf. hasLoyaltyAccess). Un
- * commerce en Essentiel voit donc son programme traité comme en pause partout
+ * à la fidélité (essai en cours ou abonnement actif, cf. hasLoyaltyAccess). Un
+ * commerce sans accès voit donc son programme traité comme en pause partout
  * (affichage, tampons, sauvegarde, récupération), sans que rien soit supprimé.
  */
 export async function getProgram(
@@ -114,9 +114,9 @@ export async function getProgram(
       .maybeSingle<ProgramRow>(),
     supabaseAdmin
       .from('businesses')
-      .select('subscription_status, trial_ends_at, formule')
+      .select('subscription_status, trial_ends_at')
       .eq('id', businessId)
-      .maybeSingle<{ subscription_status: string | null; trial_ends_at: string | null; formule: string | null }>(),
+      .maybeSingle<{ subscription_status: string | null; trial_ends_at: string | null }>(),
   ])
 
   if (!program) return null

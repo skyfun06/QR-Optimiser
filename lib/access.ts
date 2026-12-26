@@ -38,14 +38,12 @@ export function hasAccess(input: AccessInput): boolean {
 }
 
 /**
- * Carte de fidélité : incluse pendant l'essai, puis réservée à la formule
- * Premium (`qr_nfc`, 40 €). Un abonnement Essentiel (ou sans formule connue)
- * met la fidélité en pause — rien n'est supprimé.
+ * Carte de fidélité : incluse dans l'abonnement (formule unique à 40 €), donc
+ * accessible dès que le commerce a accès (essai en cours ou abonnement actif).
+ * La colonne `formule` (anciennes valeurs `qr` / `qr_nfc`) n'entre plus en jeu.
  */
-export function hasLoyaltyAccess(input: AccessInput & { formule: string | null }): boolean {
-  const s = effectiveStatus(input)
-  if (s === 'trial') return true
-  return s === 'active' && input.formule === 'qr_nfc'
+export function hasLoyaltyAccess(input: AccessInput): boolean {
+  return hasAccess(input)
 }
 
 /**
