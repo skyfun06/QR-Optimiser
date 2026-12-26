@@ -85,7 +85,7 @@ export default function CguPage() {
           compris.
         </p>
         <p>
-          Le prix peut évoluer. Tout changement est annoncé par email au moins <strong>30 jours</strong> avant de
+          Le prix peut évoluer. Tout changement est annoncé par email au moins <strong>30 jours</strong>{" "}avant de
           s&apos;appliquer. Le commerçant qui ne l&apos;accepte pas peut résilier son abonnement avant cette date,
           dans les conditions de l&apos;article 6 : le nouveau prix ne lui est alors jamais facturé.
         </p>
