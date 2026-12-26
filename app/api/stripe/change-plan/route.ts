@@ -3,7 +3,7 @@ import Stripe from 'stripe'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { supabaseAdmin } from '@/lib/supabase-admin'
-import { FORMULES, isFormule, stripePriceForFormule, type Formule } from '@/lib/vendeur-commerce'
+import { FORMULES, isFormule, type Formule } from '@/lib/vendeur-commerce'
 
 export const dynamic = 'force-dynamic'
 
@@ -77,8 +77,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Aucun abonnement actif à modifier.' }, { status: 400 })
     }
 
-    const price = stripePriceForFormule(formule)
-    if (!price) return NextResponse.json({ error: 'Prix indisponible.' }, { status: 500 })
+    // Prix DÉDIÉ obligatoire ici (pas de repli STRIPE_PRICE_ID) : sinon les deux
+    // formules partageraient le même prix et le Premium serait obtenu au prix
+    // de l'Essentiel.
+    const price = process.env[FORMULES[formule].stripePriceEnv]
+    if (!price) {
+      return NextResponse.json(
+        { error: 'Le changement de formule est momentanément indisponible. Contactez-nous.' },
+        { status: 503 }
+      )
+    }
 
     // Un utilisateur = un abonnement (partagé par ses commerces). On met à jour
     // chaque abonnement distinct, par sécurité.
