@@ -53,8 +53,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Session invalide' }, { status: 403 })
     }
 
-    // Formule payée (Essentiel / Premium) : décide de l'accès à la fidélité.
-    // Absente → on laisse le webhook la résoudre (il a le repli sur la vente).
+    // Formule payée (offre complète) : gardée pour l'historique, elle ne
+    // décide plus de l'accès. Absente → le webhook l'enregistre.
     const paidFormule = session.metadata?.formule
     const subscriptionFields = {
       stripe_customer_id: session.customer as string,

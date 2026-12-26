@@ -4,15 +4,14 @@ import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
-import { FORMULES, type Formule } from '@/lib/vendeur-commerce'
+import { OFFRE } from '@/lib/vendeur-commerce'
 
-// Plan réellement facturé, résolu côté serveur (/api/subscription/plan) : la
-// formule du patron (Essentiel 35 € / Premium 40 €) vit dans `ventes`, illisible pour lui
-// en RLS. On affiche donc exactement ce que Stripe prélèvera, tout en laissant le
-// patron CHOISIR sa formule (Premium = carte de fidélité + plaque NFC).
+// Contexte résolu côté serveur (/api/subscription/plan). L'offre est unique
+// (40 €/mois, tout compris) : seul le nom du commerce change pour un commerce
+// inscrit par un vendeur, qui attend son premier paiement.
 type Plan =
-  | { kind: 'pending'; businessName: string | null; formule: Formule; label: string; prixMensuel: number; includesNfc: boolean }
-  | { kind: 'generic'; formule: Formule; label: string; prixMensuel: number; includesNfc: boolean }
+  | { kind: 'pending'; businessName: string | null }
+  | { kind: 'generic' }
   | { kind: 'active' }
 
 const FAQ_ITEMS = [
@@ -22,7 +21,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Qu'est-ce qui est inclus dans l'abonnement ?",
-    a: "Votre QR code d'avis Google, la collecte illimitée d'avis, le filtrage des retours négatifs en privé et votre tableau de bord de suivi. La formule Premium ajoute la carte de fidélité digitale et une plaque NFC sans contact à poser sur le comptoir.",
+    a: "Tout : votre QR code d'avis Google, la collecte illimitée d'avis, le filtrage des retours négatifs en privé et votre tableau de bord de suivi. La carte de fidélité digitale et une plaque NFC sans contact à poser sur le comptoir sont incluses.",
   },
   {
     q: 'Le paiement est-il sécurisé ?',
@@ -69,69 +68,17 @@ const Check = () => (
   </span>
 )
 
-// Premium : la carte de fidélité est l'argument n°1, en tête de liste.
-function planFeatures(includesNfc: boolean): string[] {
-  return [
-    ...(includesNfc
-      ? [
-          'Carte de fidélité digitale : vos clients reviennent',
-          'Plaque NFC « Avis Google » à poser sur le comptoir',
-        ]
-      : []),
-    'Votre QR code ScanAvis, prêt à poser',
-    "Plus d'avis Google, automatiquement",
-    'Les retours négatifs captés en privé, jamais publiés',
-    'Widget avis et tableau de bord de suivi',
-    'Sans engagement, annulable à tout moment',
-    includesNfc ? 'Support prioritaire' : 'Support réactif',
-  ]
-}
-
-const FORMULE_ORDER: Formule[] = ['qr', 'qr_nfc']
-
-// Sélecteur de formule : Essentiel (avis) ou Premium (fidélité + plaque NFC).
-function FormuleSelector({ selected, onSelect }: { selected: Formule; onSelect: (f: Formule) => void }) {
-  return (
-    <div className="w-full max-w-sm grid grid-cols-2 gap-3">
-      {FORMULE_ORDER.map((f) => {
-        const info = FORMULES[f]
-        const active = selected === f
-        const isNfc = f === 'qr_nfc'
-        return (
-          <button
-            key={f}
-            type="button"
-            onClick={() => onSelect(f)}
-            aria-pressed={active}
-            className={`relative min-w-0 flex flex-col items-start gap-1 rounded-2xl border p-3 sm:p-4 text-left cursor-pointer transition-all duration-200 ${
-              active
-                ? 'border-gold bg-[#1b1710] shadow-[0_0_24px_rgba(201,151,58,0.18)]'
-                : 'border-[#292929] bg-[#171717] hover:border-[#3a3a3a]'
-            }`}
-          >
-            {isNfc && (
-              <span className="absolute -top-2.5 right-3 bg-gold text-[#12100e] text-[10px] font-bold px-2 py-0.5 rounded-full tracking-wide">
-                Recommandé
-              </span>
-            )}
-            <span className={`text-xs font-semibold ${active ? 'text-white' : 'text-[#bdbdbd]'}`}>
-              {info.label}
-            </span>
-            <span className="flex items-end gap-0.5">
-              <span className={`text-2xl font-bold leading-none ${active ? 'text-white' : 'text-[#e5e5e5]'}`}>
-                {info.prixMensuel}€
-              </span>
-              <span className="text-[11px] text-[#8c8c8c] pb-0.5">/mois</span>
-            </span>
-            <span className="text-[11px] text-[#8c8c8c] leading-snug">
-              {isNfc ? 'Carte de fidélité + plaque NFC' : 'Avis Google, sans effort'}
-            </span>
-          </button>
-        )
-      })}
-    </div>
-  )
-}
+// La carte de fidélité est l'argument n°1, en tête de liste.
+const PLAN_FEATURES = [
+  'Carte de fidélité digitale : vos clients reviennent',
+  'Plaque NFC « Avis Google » à poser sur le comptoir',
+  'Votre QR code ScanAvis, prêt à poser',
+  "Plus d'avis Google, automatiquement",
+  'Les retours négatifs captés en privé, jamais publiés',
+  'Widget avis et tableau de bord de suivi',
+  'Sans engagement, annulable à tout moment',
+  'Support prioritaire',
+]
 
 function SkeletonCard() {
   return (
@@ -146,53 +93,8 @@ function SkeletonCard() {
   )
 }
 
-// Abonné actif : formule actuelle + passage Essentiel ↔ Premium (prorata Stripe).
+// Abonné actif : rien à choisir, l'offre est unique.
 function ActiveCard() {
-  const [current, setCurrent] = useState<Formule | null>(null)
-  const [changing, setChanging] = useState(false)
-  const [message, setMessage] = useState<string | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    fetch('/api/stripe/change-plan')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { formule: Formule | null } | null) => {
-        if (!cancelled && d?.formule) setCurrent(d.formule)
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  const target: Formule | null = current === 'qr' ? 'qr_nfc' : current === 'qr_nfc' ? 'qr' : null
-
-  async function handleChange() {
-    if (!target) return
-    if (target === 'qr' && !window.confirm('Passer à l’Essentiel mettra votre carte de fidélité en pause (tampons et paliers conservés). Continuer ?')) return
-    setChanging(true)
-    setMessage(null)
-    try {
-      const res = await fetch('/api/stripe/change-plan', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ formule: target }),
-      })
-      const d = await res.json()
-      if (!res.ok) throw new Error(d.error || 'Erreur')
-      setCurrent(target)
-      setMessage(
-        target === 'qr_nfc'
-          ? 'Bienvenue en Premium : votre carte de fidélité est disponible. La différence est calculée au prorata sur votre prochaine facture.'
-          : 'Vous êtes passé à l’Essentiel. Votre carte de fidélité est en pause, rien n’est perdu.'
-      )
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'Erreur lors du changement de formule.')
-    } finally {
-      setChanging(false)
-    }
-  }
-
   return (
     <div className="w-full max-w-sm bg-[#171717] border border-[#292929] rounded-2xl p-5 sm:p-7 flex flex-col items-center gap-4 text-center">
       <span className="w-14 h-14 rounded-full bg-[#0f2e1a] text-[#22c55e] flex items-center justify-center">
@@ -203,38 +105,10 @@ function ActiveCard() {
       <div className="flex flex-col gap-1">
         <p className="text-lg font-bold text-white">Abonnement actif</p>
         <p className="text-sm text-[#8c8c8c] leading-relaxed">
-          {current
-            ? <>Formule <span className="text-gold font-semibold">{FORMULES[current].label}</span> · {FORMULES[current].prixMensuel} €/mois</>
-            : 'Votre abonnement ScanAvis est en cours.'}
+          {OFFRE.label} · {OFFRE.prixMensuel} €/mois, carte de fidélité et plaque NFC incluses.
         </p>
       </div>
-
-      {current === 'qr' && (
-        <div className="w-full flex flex-col gap-2 rounded-xl border border-[#C9973A55] bg-[#C9973A0f] p-4 text-left">
-          <p className="text-sm font-semibold text-white">Passez en {FORMULES.qr_nfc.label} · {FORMULES.qr_nfc.prixMensuel} €/mois</p>
-          <p className="text-xs text-[#c7c7c7] leading-relaxed">Activez la carte de fidélité digitale et recevez votre plaque NFC. Vos clients reviennent, sans appli ni carte papier.</p>
-        </div>
-      )}
-
-      {message && <p className="text-xs text-[#c7c7c7] leading-relaxed">{message}</p>}
-
-      {target && (
-        <button
-          type="button"
-          onClick={handleChange}
-          disabled={changing}
-          className={`w-full min-h-[48px] flex items-center justify-center rounded-xl font-semibold cursor-pointer disabled:opacity-50 ${
-            target === 'qr_nfc' ? 'bg-gold text-[#12100e]' : 'border border-[#292929] text-[#bdbdbd] hover:text-white'
-          }`}
-        >
-          {changing ? 'Mise à jour…' : target === 'qr_nfc' ? 'Passer en Premium' : `Passer à l’${FORMULES.qr.label} (${FORMULES.qr.prixMensuel} €/mois)`}
-        </button>
-      )}
-
-      <Link
-        href="/businesses"
-        className={`w-full min-h-[48px] flex items-center justify-center rounded-xl font-semibold ${target === 'qr_nfc' ? 'border border-[#292929] text-[#e5e5e5]' : 'bg-gold text-[#12100e]'}`}
-      >
+      <Link href="/businesses" className="w-full min-h-[48px] flex items-center justify-center rounded-xl font-semibold bg-gold text-[#12100e]">
         Accéder à mes commerces
       </Link>
     </div>
@@ -242,24 +116,19 @@ function ActiveCard() {
 }
 
 function PlanCard({
-  formule,
   businessName,
   loading,
   onSubscribe,
 }: {
-  formule: Formule
   businessName: string | null
   loading: boolean
   onSubscribe: () => void
 }) {
-  const info = FORMULES[formule]
-  const includesNfc = formule === 'qr_nfc'
-  const features = planFeatures(includesNfc)
 
   return (
     <div className="relative w-full max-w-sm flex flex-col gap-6 bg-[#171717] border-2 border-gold rounded-2xl p-5 sm:p-7 animate-pulse-glow">
       <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gold text-[#12100e] text-xs font-bold px-4 py-1 rounded-full tracking-wide">
-        ✦ Votre formule
+        ✦ Tout compris
       </span>
 
       {/* En-tête du plan */}
@@ -273,7 +142,7 @@ function PlanCard({
           </svg>
         </div>
         <div className="min-w-0">
-          <h3 className="text-lg font-bold text-white truncate">{info.label}</h3>
+          <h3 className="text-lg font-bold text-white truncate">{OFFRE.label}</h3>
           <p className="text-xs text-[#8c8c8c] truncate">
             {businessName ? `Pour ${businessName}` : 'Pour votre commerce'}
           </p>
@@ -282,7 +151,7 @@ function PlanCard({
 
       {/* Prix */}
       <div className="flex items-end gap-2">
-        <span className="text-5xl font-bold text-white leading-none">{info.prixMensuel}€</span>
+        <span className="text-5xl font-bold text-white leading-none">{OFFRE.prixMensuel}€</span>
         <span className="pb-1 text-[#8c8c8c] text-sm">/mois</span>
       </div>
 
@@ -290,7 +159,7 @@ function PlanCard({
 
       {/* Ce qui est inclus */}
       <ul className="flex flex-col gap-3">
-        {features.map((feat) => (
+        {PLAN_FEATURES.map((feat) => (
           <li key={feat} className="flex items-start gap-3 text-sm text-[#e5e5e5] leading-snug">
             <Check />
             {feat}
@@ -381,7 +250,6 @@ function SubscriptionContent() {
   const [loading, setLoading] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const [plan, setPlan] = useState<Plan | null>(null)
-  const [selected, setSelected] = useState<Formule | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -396,13 +264,11 @@ function SubscriptionContent() {
         .then((data: Plan | null) => {
           if (cancelled || !data) return
           setPlan(data)
-          if (data.kind !== 'active') setSelected(data.formule)
         })
         .catch(() => {
           // Repli silencieux : le bouton de paiement reste fonctionnel sans détail.
           if (cancelled) return
-          setPlan({ kind: 'generic', formule: 'qr_nfc', label: FORMULES.qr_nfc.label, prixMensuel: FORMULES.qr_nfc.prixMensuel, includesNfc: true })
-          setSelected('qr_nfc')
+          setPlan({ kind: 'generic' })
         })
     })
     return () => {
@@ -423,11 +289,7 @@ function SubscriptionContent() {
   async function handleSubscribe() {
     setLoading(true)
     try {
-      const res = await fetch('/api/stripe/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ formule: selected }),
-      })
+      const res = await fetch('/api/stripe/checkout', { method: 'POST' })
       const data = await res.json()
       if (data.url) {
         window.location.href = data.url
@@ -442,7 +304,6 @@ function SubscriptionContent() {
   }
 
   const businessName = plan && plan.kind === 'pending' ? plan.businessName : null
-  const showSelector = plan !== null && plan.kind !== 'active' && selected !== null
 
   return (
     <div className="w-full min-h-screen flex flex-col bg-[#0d0d0d] text-[#ededed]">
@@ -483,22 +344,14 @@ function SubscriptionContent() {
           Activez votre <span className="animate-gradient-text">commerce</span>
         </h1>
         <p className="text-[#8c8c8c] text-base md:text-lg max-w-md leading-relaxed">
-          Plus d&apos;avis Google avec l&apos;Essentiel. Des clients qui reviennent avec le Premium : carte de fidélité et plaque NFC incluses.
+          Plus d&apos;avis Google et des clients qui reviennent : carte de fidélité et plaque NFC incluses, {OFFRE.prixMensuel}&nbsp;€ par mois.
         </p>
       </div>
 
-      {/* Sélecteur de formule + carte du plan */}
+      {/* Carte de l'offre */}
       <div className="flex flex-col items-center gap-6 px-4 pb-12 animate-fade-up stagger-2">
-        {showSelector && (
-          <>
-            <FormuleSelector selected={selected!} onSelect={setSelected} />
-            <PlanCard
-              formule={selected!}
-              businessName={businessName}
-              loading={loading}
-              onSubscribe={handleSubscribe}
-            />
-          </>
+        {plan !== null && plan.kind !== 'active' && (
+          <PlanCard businessName={businessName} loading={loading} onSubscribe={handleSubscribe} />
         )}
         {plan?.kind === 'active' && <ActiveCard />}
         {plan === null && <SkeletonCard />}

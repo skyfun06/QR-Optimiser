@@ -3,7 +3,8 @@ import Stripe from 'stripe'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { supabaseAdmin } from '@/lib/supabase-admin'
-import { isFormule, stripePriceForFormule, type Formule } from '@/lib/vendeur-commerce'
+import { FORMULE_OFFRE } from '@/lib/vendeur-commerce'
+import { checkOfferPrice } from '@/lib/stripe-offer'
 import { findLiveStripeCustomerForUser } from '@/lib/referral'
 import { getRequestOrigin } from '@/lib/app-origin'
 
@@ -13,16 +14,6 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
 export async function POST(request: NextRequest) {
   try {
-    // Formule choisie par le patron sur /subscription (il peut passer à QR + NFC).
-    // On la valide ; invalide/absente → on retombe sur la formule de la vente.
-    let chosenFormule: Formule | null = null
-    try {
-      const body = await request.json()
-      if (body && isFormule(body.formule)) chosenFormule = body.formule
-    } catch {
-      // Pas de corps JSON : on garde la formule résolue côté serveur.
-    }
-
     const cookieStore = await cookies()
 
     const supabase = createServerClient(
@@ -69,35 +60,27 @@ export async function POST(request: NextRequest) {
 
     const appUrl = getRequestOrigin(request)
 
-    // Prix + métadonnées selon le cas.
-    let price = process.env.STRIPE_PRICE_ID!
-    const metadata: Record<string, string> = { user_id: user.id }
+    // Formule unique : prix vérifié chez Stripe (40 €/mois, en euros) avant
+    // toute création de paiement. Jamais de repli sur un autre prix.
+    const offer = await checkOfferPrice(stripe)
+    if (!offer.ok) {
+      console.error('[checkout] prix Stripe refusé :', offer.reason)
+      return NextResponse.json(
+        { error: 'Le paiement est momentanément indisponible. Réessayez plus tard ou contactez-nous.' },
+        { status: 503 }
+      )
+    }
+    const price = offer.priceId
+
+    // `formule` est encore enregistrée en base par le webhook : on y met la
+    // valeur de l'offre complète.
+    const metadata: Record<string, string> = { user_id: user.id, formule: FORMULE_OFFRE }
     let successUrl = `${appUrl}/onboarding?session_id={CHECKOUT_SESSION_ID}`
 
     if (pending) {
       metadata.business_id = pending.id
       // Le webhook activera CE commerce précis + déclenchera la commission.
       successUrl = `${appUrl}/subscription?success=true`
-      const { data: vente } = await supabaseAdmin
-        .from('ventes')
-        .select('formule')
-        .eq('business_id', pending.id)
-        .maybeSingle<{ formule: string }>()
-      // La formule choisie par le patron prime (ex. ajout de la plaque NFC) ;
-      // sinon on garde celle enregistrée par le vendeur à l'inscription.
-      const venteFormule = vente && isFormule(vente.formule) ? vente.formule : null
-      const effective = chosenFormule ?? venteFormule
-      if (effective) {
-        price = stripePriceForFormule(effective) ?? price
-        // Toujours transmise : le webhook l'enregistre sur le commerce (elle
-        // décide de l'accès à la fidélité) et réaligne `ventes.formule` sur ce
-        // qui est RÉELLEMENT facturé, pour que la part vendeur soit correcte.
-        metadata.formule = effective
-      }
-    } else if (chosenFormule) {
-      // Parcours commerçant standard : la formule choisie fixe le prix.
-      price = stripePriceForFormule(chosenFormule) ?? price
-      metadata.formule = chosenFormule
     }
 
     // Client Stripe déjà connu (ex. parrain crédité pendant son essai) : on le

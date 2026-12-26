@@ -8,7 +8,7 @@ import {
   debloquerCommissionsPourFacture,
   marquerVentesResiliees,
 } from '@/lib/vendeur-commissions'
-import { formuleForStripePrice, isFormule } from '@/lib/vendeur-commerce'
+import { FORMULE_OFFRE, isFormule } from '@/lib/vendeur-commerce'
 import { creditReferrerForInvoice } from '@/lib/referral'
 
 export const dynamic = 'force-dynamic'
@@ -148,8 +148,8 @@ export async function POST(req: NextRequest) {
       const subscriptionId = session.subscription as string
       const userId = session.metadata?.user_id
       const businessId = session.metadata?.business_id
-      // Formule réellement facturée (ex. le patron a ajouté la plaque NFC). On
-      // réaligne `ventes.formule` AVANT la commission : son montant en dépend.
+      // Formule facturée (toujours l'offre complète désormais). On réaligne
+      // `ventes.formule` pour que l'historique reflète ce qui a été payé.
       const paidFormule = session.metadata?.formule
       async function alignerFormuleVente(bizId: string) {
         if (!paidFormule || !isFormule(paidFormule)) return
@@ -163,19 +163,11 @@ export async function POST(req: NextRequest) {
         subscription_plan: 'paid', // aligné sur /api/stripe/activate (était 'pro')
       }
 
-      // Formule enregistrée sur le commerce : c'est elle qui ouvre (Premium) ou
-      // met en pause (Essentiel) la carte de fidélité. Repli : formule de la
-      // vente, sinon Essentiel.
+      // Formule enregistrée sur le commerce : valeur de l'offre complète. Elle
+      // ne décide plus de rien (fidélité incluse dès l'abonnement actif), on la
+      // garde pour l'historique.
       async function enregistrerFormule(bizId: string) {
-        let formule: string = paidFormule && isFormule(paidFormule) ? paidFormule : ''
-        if (!formule) {
-          const { data: v } = await supabase
-            .from('ventes')
-            .select('formule')
-            .eq('business_id', bizId)
-            .maybeSingle<{ formule: string }>()
-          formule = v && isFormule(v.formule) ? v.formule : 'qr'
-        }
+        const formule = paidFormule && isFormule(paidFormule) ? paidFormule : FORMULE_OFFRE
         await supabase.from('businesses').update({ formule }).eq('id', bizId)
       }
 
@@ -258,12 +250,9 @@ export async function POST(req: NextRequest) {
 
       const business = await findBusiness(sub.id, customerId)
       if (business) {
-        // Changement de formule (Essentiel ↔ Premium, depuis l'app ou le
-        // dashboard Stripe) : on resynchronise `formule`, qui pilote la fidélité.
-        const formule = formuleForStripePrice(sub.items?.data?.[0]?.price?.id)
         await supabase
           .from('businesses')
-          .update({ stripe_subscription_status: sub.status, ...(formule ? { formule } : {}) })
+          .update({ stripe_subscription_status: sub.status })
           .eq('id', business.id)
       }
 
