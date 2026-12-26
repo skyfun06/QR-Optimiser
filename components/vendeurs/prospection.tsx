@@ -522,7 +522,7 @@ export function VendeurProspection() {
         >
           {/* La hauteur change sur ce cadre, jamais sur le conteneur Leaflet : React
               écraserait les classes que Leaflet y pose (la carte deviendrait noire). */}
-          <div className={`w-full transition-[height] duration-300 ${selected ? 'h-[66vh] min-h-[520px]' : 'h-[52vh] min-h-[340px]'}`}>
+          <div className={`w-full transition-[height] duration-300 ${selected ? 'h-[66svh] min-h-[min(520px,88svh)]' : 'h-[52svh] min-h-[min(340px,75svh)]'}`}>
             <div ref={mapContainerRef} className="h-full w-full bg-[#121110]" />
           </div>
           <div
@@ -645,7 +645,7 @@ export function VendeurProspection() {
                         type="button"
                         onClick={() => changerStatut(selected, st.id)}
                         aria-pressed={actif}
-                        className={`min-h-[40px] px-1 rounded-xl text-xs font-medium border transition-colors ${
+                        className={`min-h-[40px] px-1 rounded-xl text-[11px] sm:text-xs leading-tight font-medium border transition-colors ${
                           actif ? 'text-[#0d0d0d]' : 'text-[#e5e5e5] bg-[#0f0f0f] border-[#292929] hover:border-[#3a3a3a]'
                         }`}
                         style={actif ? { background: st.color, borderColor: st.color } : undefined}

@@ -36,7 +36,7 @@ function AdminTabs() {
     </Link>
   )
   return (
-    <div className="inline-flex items-center gap-1 bg-[#171717] border border-[#292929] rounded-xl p-1 self-start">
+    <div className="inline-flex flex-wrap max-w-full items-center gap-1 bg-[#171717] border border-[#292929] rounded-xl p-1 self-start">
       {tab('/admin/clients', 'Clients', false)}
       {tab('/admin/stats', 'Statistiques', false)}
       {tab('/admin/referrals', 'Parrainages', false)}
@@ -141,7 +141,7 @@ export default function AdminVendeurProspectsPage() {
     <div className="min-h-screen bg-[#0d0d0d]">
       <DashboardHeader subtitle="Backoffice administrateur" onSignOutError={(m) => setError(m)} />
 
-      <div className="p-4 flex flex-col gap-6">
+      <div className="w-full max-w-7xl mx-auto px-4 md:px-8 py-4 md:py-6 flex flex-col gap-6">
         <AdminTabs />
 
         <div className="flex flex-col gap-1">

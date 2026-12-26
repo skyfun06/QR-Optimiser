@@ -214,7 +214,7 @@ function OnboardingContent() {
   // (évite tout flash de contenu avant une éventuelle redirection).
   if (!cardChecked) {
     return (
-      <div className="h-[100vh] flex flex-col justify-center items-center gap-2">
+      <div className="min-h-[100svh] flex flex-col justify-center items-center gap-2">
         <span className="w-5 h-5 rounded-full border-2 border-[#333] border-t-[#C9973A] animate-spin" />
         <p className="text-sm text-[#8c8c8c]">Chargement…</p>
       </div>
@@ -222,8 +222,8 @@ function OnboardingContent() {
   }
 
   return (
-    <div className="h-[100vh] flex flex-col justify-center items-center gap-4">
-        <div className="w-[400px] flex flex-col justify-center items-center gap-6 p-6 bg-[#171717] border border-[#222222] rounded-xl animate-scale-in">
+    <div className="min-h-[100svh] px-4 py-8 flex flex-col justify-center items-center gap-4">
+        <div className="w-full max-w-[400px] flex flex-col justify-center items-center gap-6 p-6 bg-[#171717] border border-[#222222] rounded-xl animate-scale-in">
             <div className="w-full flex flex-col justify-center items-center gap-2">
                 <h2 className="text-2xl font-bold animate-gradient-text">ScanAvis</h2>
                 <p className="text-sm text-[#8c8c8c]">Configurer votre commerce</p>

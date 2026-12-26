@@ -103,7 +103,7 @@ function FormuleSelector({ selected, onSelect }: { selected: Formule; onSelect: 
             type="button"
             onClick={() => onSelect(f)}
             aria-pressed={active}
-            className={`relative flex flex-col items-start gap-1 rounded-2xl border p-4 text-left cursor-pointer transition-all duration-200 ${
+            className={`relative min-w-0 flex flex-col items-start gap-1 rounded-2xl border p-3 sm:p-4 text-left cursor-pointer transition-all duration-200 ${
               active
                 ? 'border-gold bg-[#1b1710] shadow-[0_0_24px_rgba(201,151,58,0.18)]'
                 : 'border-[#292929] bg-[#171717] hover:border-[#3a3a3a]'
@@ -135,7 +135,7 @@ function FormuleSelector({ selected, onSelect }: { selected: Formule; onSelect: 
 
 function SkeletonCard() {
   return (
-    <div className="w-full max-w-sm bg-[#171717] border border-[#292929] rounded-2xl p-7 flex flex-col gap-6">
+    <div className="w-full max-w-sm bg-[#171717] border border-[#292929] rounded-2xl p-5 sm:p-7 flex flex-col gap-6">
       <div className="skeleton h-10 w-2/3" />
       <div className="skeleton h-14 w-1/2" />
       <div className="flex flex-col gap-3">
@@ -194,7 +194,7 @@ function ActiveCard() {
   }
 
   return (
-    <div className="w-full max-w-sm bg-[#171717] border border-[#292929] rounded-2xl p-7 flex flex-col items-center gap-4 text-center">
+    <div className="w-full max-w-sm bg-[#171717] border border-[#292929] rounded-2xl p-5 sm:p-7 flex flex-col items-center gap-4 text-center">
       <span className="w-14 h-14 rounded-full bg-[#0f2e1a] text-[#22c55e] flex items-center justify-center">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M20 6 9 17l-5-5" />
@@ -211,7 +211,7 @@ function ActiveCard() {
 
       {current === 'qr' && (
         <div className="w-full flex flex-col gap-2 rounded-xl border border-[#C9973A55] bg-[#C9973A0f] p-4 text-left">
-          <p className="text-sm font-semibold text-white">Passez en Premium · 40 €/mois</p>
+          <p className="text-sm font-semibold text-white">Passez en {FORMULES.qr_nfc.label} · {FORMULES.qr_nfc.prixMensuel} €/mois</p>
           <p className="text-xs text-[#c7c7c7] leading-relaxed">Activez la carte de fidélité digitale et recevez votre plaque NFC. Vos clients reviennent, sans appli ni carte papier.</p>
         </div>
       )}
@@ -227,7 +227,7 @@ function ActiveCard() {
             target === 'qr_nfc' ? 'bg-gold text-[#12100e]' : 'border border-[#292929] text-[#bdbdbd] hover:text-white'
           }`}
         >
-          {changing ? 'Mise à jour…' : target === 'qr_nfc' ? 'Passer en Premium' : 'Passer à l’Essentiel (35 €/mois)'}
+          {changing ? 'Mise à jour…' : target === 'qr_nfc' ? 'Passer en Premium' : `Passer à l’${FORMULES.qr.label} (${FORMULES.qr.prixMensuel} €/mois)`}
         </button>
       )}
 
@@ -257,7 +257,7 @@ function PlanCard({
   const features = planFeatures(includesNfc)
 
   return (
-    <div className="relative w-full max-w-sm flex flex-col gap-6 bg-[#171717] border-2 border-gold rounded-2xl p-7 animate-pulse-glow">
+    <div className="relative w-full max-w-sm flex flex-col gap-6 bg-[#171717] border-2 border-gold rounded-2xl p-5 sm:p-7 animate-pulse-glow">
       <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gold text-[#12100e] text-xs font-bold px-4 py-1 rounded-full tracking-wide">
         ✦ Votre formule
       </span>
@@ -401,7 +401,7 @@ function SubscriptionContent() {
         .catch(() => {
           // Repli silencieux : le bouton de paiement reste fonctionnel sans détail.
           if (cancelled) return
-          setPlan({ kind: 'generic', formule: 'qr_nfc', label: 'Premium', prixMensuel: 40, includesNfc: true })
+          setPlan({ kind: 'generic', formule: 'qr_nfc', label: FORMULES.qr_nfc.label, prixMensuel: FORMULES.qr_nfc.prixMensuel, includesNfc: true })
           setSelected('qr_nfc')
         })
     })
@@ -447,7 +447,7 @@ function SubscriptionContent() {
   return (
     <div className="w-full min-h-screen flex flex-col bg-[#0d0d0d] text-[#ededed]">
       {/* Header */}
-      <header className="w-full flex flex-row justify-between items-center border-b border-[#1a1a1a] px-6 py-4">
+      <header className="w-full flex flex-row justify-between items-center gap-3 border-b border-[#1a1a1a] px-4 sm:px-6 py-4">
         <Link href="/" className="text-xl font-bold animate-gradient-text">
           ScanAvis
         </Link>
@@ -478,8 +478,8 @@ function SubscriptionContent() {
       )}
 
       {/* Hero */}
-      <div className="flex flex-col items-center gap-3 pt-14 pb-8 px-4 text-center animate-fade-up">
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight max-w-xl">
+      <div className="flex flex-col items-center gap-3 pt-10 sm:pt-14 pb-8 px-4 text-center animate-fade-up">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-tight max-w-xl">
           Activez votre <span className="animate-gradient-text">commerce</span>
         </h1>
         <p className="text-[#8c8c8c] text-base md:text-lg max-w-md leading-relaxed">
@@ -505,7 +505,7 @@ function SubscriptionContent() {
       </div>
 
       {/* Trust badges */}
-      <div className="px-6 pb-12 animate-fade-up stagger-3">
+      <div className="px-4 sm:px-6 pb-12 animate-fade-up stagger-3">
         <TrustBadges />
       </div>
 

@@ -116,7 +116,7 @@ function AdminTabs({ active }: { active: 'clients' | 'stats' | 'referrals' | 've
     </Link>
   )
   return (
-    <div className="inline-flex items-center gap-1 bg-[#171717] border border-[#292929] rounded-xl p-1 self-start">
+    <div className="inline-flex flex-wrap max-w-full items-center gap-1 bg-[#171717] border border-[#292929] rounded-xl p-1 self-start">
       {tab('/admin/clients', 'Clients', active === 'clients')}
       {tab('/admin/stats', 'Statistiques', active === 'stats')}
       {tab('/admin/referrals', 'Parrainages', active === 'referrals')}
@@ -196,7 +196,7 @@ export default function AdminVendeursPage() {
     <div className="min-h-screen bg-[#0d0d0d]">
       <DashboardHeader subtitle="Backoffice administrateur" onSignOutError={(m) => setError(m)} />
 
-      <div className="p-4 flex flex-col gap-6">
+      <div className="w-full max-w-7xl mx-auto px-4 md:px-8 py-4 md:py-6 flex flex-col gap-6">
         <AdminTabs active="vendeurs" />
 
         {error && (
@@ -212,15 +212,15 @@ export default function AdminVendeursPage() {
         ) : (
           <>
             {/* Résumé */}
-            <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <section className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
               {[
                 { label: 'Candidatures en attente', value: candidatures.length.toString(), gold: candidatures.length > 0 },
                 { label: 'Vendeurs actifs', value: vendeursActifs.toString(), gold: false },
                 { label: 'Commissions à verser', value: commissions.length.toString(), gold: false },
                 { label: 'Total à verser', value: formatEuro(totalAPayer), gold: totalAPayer > 0 },
               ].map((c) => (
-                <article key={c.label} className="bg-[#171717] border border-[#292929] rounded-2xl p-5 flex flex-col gap-2">
-                  <p className="text-xs uppercase tracking-widest text-[#8c8c8c]">{c.label}</p>
+                <article key={c.label} className="bg-[#171717] border border-[#292929] rounded-2xl p-3.5 sm:p-5 flex flex-col gap-2 min-w-0">
+                  <p className="text-[10px] sm:text-xs uppercase tracking-wide sm:tracking-widest text-[#8c8c8c] break-words">{c.label}</p>
                   <p className={`text-2xl md:text-3xl font-bold ${c.gold ? 'text-gold' : 'text-white'}`}>{c.value}</p>
                 </article>
               ))}

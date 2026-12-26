@@ -24,13 +24,13 @@ const display = Fraunces({
 // Par défaut noindex (inscription / connexion / dashboard / statuts). La page
 // de recrutement /rejoindre surcharge cette valeur pour être indexable.
 export const metadata: Metadata = {
-  title: 'Espace vendeur · ScanAvis',
+  title: 'Espace vendeur',
   robots: { index: false, follow: false },
 }
 
 export default function RejoindreLayout({ children }: { children: ReactNode }) {
   return (
-    <main className={`${body.variable} ${display.variable} min-h-screen w-full flex flex-col items-center px-4 py-8`}>
+    <main className={`${body.variable} ${display.variable} min-h-screen w-full flex flex-col items-center px-4 py-8 overflow-x-clip`}>
       <RejoindreAmbient />
       {children}
     </main>

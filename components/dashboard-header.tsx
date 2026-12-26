@@ -35,7 +35,7 @@ function navLinkClass(active: boolean) {
 }
 
 const signOutClass =
-  'cursor-pointer text-xs text-[#8c8c8c] px-3 py-2 min-h-[44px] border border-[#222222] rounded-xl w-full md:w-auto ' +
+  'shrink-0 cursor-pointer text-xs text-[#8c8c8c] px-3 py-2 min-h-[42px] border border-[#222222] rounded-xl ' +
   'transition-all duration-200 hover:bg-red-500 hover:text-white hover:border-red-500 ' +
   'hover:shadow-md active:scale-95 disabled:pointer-events-none disabled:opacity-50 disabled:active:scale-100'
 
@@ -133,6 +133,11 @@ export function DashboardHeader({ subtitle, onSignOutError }: DashboardHeaderPro
       }
       const g = tabGeom(el)
       lastPillGeom = g
+      // Barre défilante (mobile) : on amène l'onglet actif au centre
+      const scroller = nav.parentElement
+      if (scroller && scroller.scrollWidth > scroller.clientWidth) {
+        scroller.scrollLeft = g.left - (scroller.clientWidth - g.width) / 2
+      }
       setPill({ ...g, ready: true, animate })
     }
 
@@ -168,25 +173,27 @@ export function DashboardHeader({ subtitle, onSignOutError }: DashboardHeaderPro
 
   return (
     <header className="relative z-50 w-full flex flex-col justify-start items-start border-b border-b-[#222222] animate-fade-in">
-      <div className="w-full flex flex-col md:flex-row justify-between md:items-center p-4 gap-3">
-        <div className="flex items-center gap-3">
+      {/* Mobile : logo + déconnexion sur une ligne, sélecteur de commerce pleine
+          largeur en dessous. Desktop : tout sur une seule ligne. */}
+      <div className="w-full max-w-7xl mx-auto flex flex-wrap md:flex-nowrap justify-between items-center px-4 md:px-8 py-3 md:py-4 gap-3">
+        <div className="contents md:flex md:items-center md:gap-3 md:min-w-0">
           <BrandLogo href="/" iconSize={32} />
 
           {/* Sélecteur de commerce (seulement sur une page commerce) */}
           {businessId && (
-            <div className="relative" ref={switcherRef}>
+            <div className="relative order-last md:order-none w-full md:w-auto min-w-0" ref={switcherRef}>
               <button
                 type="button"
                 onClick={() => setSwitcherOpen((o) => !o)}
                 aria-expanded={switcherOpen}
-                className="group inline-flex items-center gap-2 text-xs md:text-sm text-white bg-gradient-to-b from-[#242424] to-[#181818] border border-[#333333] rounded-xl pl-3 pr-2.5 py-2 min-h-[42px] cursor-pointer transition-all duration-200 hover:border-[#C9973A]/60 hover:from-[#2b2b2b] hover:to-[#1e1e1e] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.7)] max-w-[230px]"
+                className="group inline-flex items-center gap-2 text-xs md:text-sm text-white bg-gradient-to-b from-[#242424] to-[#181818] border border-[#333333] rounded-xl pl-3 pr-2.5 py-2 min-h-[42px] cursor-pointer transition-all duration-200 hover:border-[#C9973A]/60 hover:from-[#2b2b2b] hover:to-[#1e1e1e] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.7)] w-full md:w-auto md:max-w-[260px]"
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-gold">
                   <path d="M3 9l1.5-5h15L21 9" />
                   <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9" />
                   <path d="M9 22V12h6v10" />
                 </svg>
-                <span className="truncate font-medium">{currentBiz?.name?.trim() || 'Commerce'}</span>
+                <span className="truncate font-medium flex-1 md:flex-none text-left">{currentBiz?.name?.trim() || 'Commerce'}</span>
                 <svg
                   width="14"
                   height="14"
@@ -203,7 +210,7 @@ export function DashboardHeader({ subtitle, onSignOutError }: DashboardHeaderPro
                 </svg>
               </button>
               {switcherOpen && (
-                <div className="absolute left-0 mt-2 z-40 w-64 max-h-[60vh] overflow-y-auto bg-[#181818] border border-[#2f2f2f] rounded-xl p-1.5 shadow-2xl animate-scale-in origin-top-left">
+                <div className="absolute left-0 mt-2 z-40 w-full md:w-64 max-h-[60vh] overflow-y-auto bg-[#181818] border border-[#2f2f2f] rounded-xl p-1.5 shadow-2xl animate-scale-in origin-top-left">
                   {businesses.map((b) => {
                     const active = b.id === businessId
                     return (
@@ -252,8 +259,8 @@ export function DashboardHeader({ subtitle, onSignOutError }: DashboardHeaderPro
           )}
         </div>
 
-        <div className="w-full md:w-auto flex flex-col md:flex-row md:justify-center md:items-center gap-2 md:gap-4">
-          <p className="text-xs text-[#8c8c8c]">{line}</p>
+        <div className="flex flex-row items-center gap-3 md:gap-4 min-w-0">
+          <p className="hidden md:block text-xs text-[#8c8c8c] truncate max-w-[260px]">{line}</p>
           <button
             type="button"
             onClick={handleSignOut}
@@ -269,8 +276,8 @@ export function DashboardHeader({ subtitle, onSignOutError }: DashboardHeaderPro
       {navLinks.length > 0 && (
         <>
           <hr className="h-px w-full border-0 bg-[#222222]" />
-          <div className="w-full overflow-x-auto">
-            <nav ref={navRef} className="relative flex flex-row justify-start items-center p-3 md:p-4 gap-2 md:gap-4 min-w-max">
+          <div className="w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,black_calc(100%-40px),transparent)] xl:[mask-image:none]">
+            <nav ref={navRef} className="relative flex flex-row justify-start items-center pl-3 pr-10 py-2 md:pl-8 md:py-3 xl:pr-8 gap-1 md:gap-2 min-w-max xl:min-w-0 xl:max-w-7xl xl:mx-auto">
               {/* Pastille coulissante sous l'onglet actif */}
               <span
                 aria-hidden

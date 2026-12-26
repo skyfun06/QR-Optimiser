@@ -134,7 +134,7 @@ export default function ParrainagePage() {
               {/* Cadeau flottant */}
               <span
                 aria-hidden
-                className="absolute -top-2 right-5 md:right-8 grid place-items-center h-16 w-16 rounded-2xl bg-[#C9973A]/10 text-gold animate-float"
+                className="absolute -top-2 right-5 md:right-8 hidden sm:grid place-items-center h-16 w-16 rounded-2xl bg-[#C9973A]/10 text-gold animate-float"
                 style={{ boxShadow: '0 0 40px -8px rgba(201,151,58,0.4)' }}
               >
                 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -144,7 +144,7 @@ export default function ParrainagePage() {
                 </svg>
               </span>
 
-              <div className="relative flex flex-col gap-3 max-w-[85%]">
+              <div className="relative flex flex-col gap-3 sm:max-w-[85%]">
                 <span className="inline-flex items-center gap-2 self-start rounded-full px-2.5 py-1 text-xs font-medium bg-[#C9973A]/10 border border-[#C9973A]/30 text-gold">
                   Programme de parrainage
                 </span>
@@ -163,13 +163,13 @@ export default function ParrainagePage() {
                 {/* ════════ CODE ════════ */}
                 <div className={['w-full bg-[#171717] border border-[#292929] rounded-2xl p-5 md:p-6 flex flex-col gap-3', mounted ? 'animate-fade-up stagger-1' : 'opacity-0'].join(' ')}>
                   <p className="text-xs uppercase tracking-widest text-[#8c8c8c]">Votre code</p>
-                  <div className="relative inline-flex items-center justify-center self-start rounded-2xl bg-[#0d0d0d] border border-dashed border-[#C9973A]/40 px-6 py-4 overflow-hidden">
+                  <div className="relative inline-flex items-center justify-center self-start rounded-2xl bg-[#0d0d0d] border border-dashed border-[#C9973A]/40 px-4 sm:px-6 py-4 max-w-full overflow-hidden">
                     <span
                       aria-hidden
                       className="absolute top-0 left-0 h-full w-1/3 animate-sheen pointer-events-none"
                       style={{ background: 'linear-gradient(100deg, transparent, rgba(201,151,58,0.14), transparent)' }}
                     />
-                    <span className="relative text-3xl md:text-4xl font-bold tracking-[0.24em] text-gold font-mono">{code}</span>
+                    <span className="relative text-2xl sm:text-3xl md:text-4xl font-bold tracking-[0.16em] sm:tracking-[0.24em] text-gold font-mono break-all">{code}</span>
                   </div>
                 </div>
 

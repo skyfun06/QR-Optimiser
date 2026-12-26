@@ -141,7 +141,7 @@ function accountStatusSummary(items: BusinessItem[]) {
 
 function AdminTabs() {
   return (
-    <div className="inline-flex items-center gap-1 bg-[#171717] border border-[#292929] rounded-xl p-1 self-start">
+    <div className="inline-flex flex-wrap max-w-full items-center gap-1 bg-[#171717] border border-[#292929] rounded-xl p-1 self-start">
       <Link href="/admin/clients" className="text-sm px-3 py-2 rounded-lg bg-[#292929] text-white">Clients</Link>
       <Link href="/admin/stats" className="text-sm px-3 py-2 rounded-lg text-[#8c8c8c] hover:text-white hover:bg-white/5 transition-colors duration-200">Statistiques</Link>
       <Link href="/admin/referrals" className="text-sm px-3 py-2 rounded-lg text-[#8c8c8c] hover:text-white hover:bg-white/5 transition-colors duration-200">Parrainages</Link>
@@ -336,7 +336,7 @@ export default function AdminClientsPage() {
     <div className="min-h-screen bg-[#0d0d0d]">
       <DashboardHeader subtitle="Backoffice administrateur" onSignOutError={(message) => setError(message)} />
 
-      <div className="p-4 flex flex-col gap-4">
+      <div className="w-full max-w-7xl mx-auto px-4 md:px-8 py-4 md:py-6 flex flex-col gap-4">
         <AdminTabs />
 
         {error && (
@@ -351,10 +351,10 @@ export default function AdminClientsPage() {
           </div>
         ) : (
           <>
-            <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
+            <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 md:gap-4">
               {cards.map((card) => (
-                <article key={card.label} className="bg-[#171717] border border-[#292929] rounded-2xl p-5 md:p-6 flex flex-col gap-2">
-                  <p className="text-xs uppercase tracking-widest text-[#8c8c8c]">{card.label}</p>
+                <article key={card.label} className="bg-[#171717] border border-[#292929] rounded-2xl p-3.5 sm:p-5 md:p-6 flex flex-col gap-2 min-w-0">
+                  <p className="text-[10px] sm:text-xs uppercase tracking-wide sm:tracking-widest text-[#8c8c8c] break-words">{card.label}</p>
                   <p className={`text-2xl md:text-3xl font-bold ${card.gold ? 'text-gold' : 'text-white'}`}>{card.value}</p>
                 </article>
               ))}
@@ -464,7 +464,7 @@ function BilanModal({
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" onClick={onClose}>
-      <div className="w-full max-w-md bg-[#171717] border border-[#292929] rounded-2xl p-5 md:p-6 flex flex-col gap-4" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-md max-h-[calc(100svh-2rem)] overflow-y-auto bg-[#171717] border border-[#292929] rounded-2xl p-5 md:p-6 flex flex-col gap-4" onClick={(e) => e.stopPropagation()}>
         <div className="flex flex-col gap-1">
           <h2 className="text-lg font-semibold text-white">Bilan du mois</h2>
           <p className="text-sm text-[#8c8c8c]">
@@ -529,7 +529,7 @@ function ConfirmModal({
       onClick={onCancel}
     >
       <div
-        className="w-full max-w-md bg-[#171717] border border-[#292929] rounded-2xl p-5 md:p-6 flex flex-col gap-4"
+        className="w-full max-w-md max-h-[calc(100svh-2rem)] overflow-y-auto bg-[#171717] border border-[#292929] rounded-2xl p-5 md:p-6 flex flex-col gap-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex flex-col gap-1">

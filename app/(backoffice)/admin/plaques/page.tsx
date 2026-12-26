@@ -19,7 +19,7 @@ function AdminTabs({ active }: { active: 'clients' | 'stats' | 'referrals' | 've
     </Link>
   )
   return (
-    <div className="inline-flex flex-wrap items-center gap-1 bg-[#171717] border border-[#292929] rounded-xl p-1 self-start">
+    <div className="inline-flex flex-wrap max-w-full items-center gap-1 bg-[#171717] border border-[#292929] rounded-xl p-1 self-start">
       {tab('/admin/clients', 'Clients', active === 'clients')}
       {tab('/admin/stats', 'Statistiques', active === 'stats')}
       {tab('/admin/referrals', 'Parrainages', active === 'referrals')}
@@ -116,7 +116,7 @@ export default function AdminPlaquesPage() {
     <div className="min-h-screen bg-[#0d0d0d]">
       <DashboardHeader subtitle="Backoffice administrateur" onSignOutError={(m) => setError(m)} />
 
-      <div className="p-4 flex flex-col gap-4">
+      <div className="w-full max-w-7xl mx-auto px-4 md:px-8 py-4 md:py-6 flex flex-col gap-4">
         <AdminTabs active="plaques" />
 
         {error && (
@@ -131,15 +131,15 @@ export default function AdminPlaquesPage() {
           </div>
         ) : (
           <>
-            <section className="grid grid-cols-3 gap-4">
+            <section className="grid grid-cols-3 gap-3 md:gap-4">
               {[
                 { label: 'Plaques', value: plaques.length, gold: false },
                 { label: 'Activées', value: linkedCount, gold: true },
                 { label: 'Libres', value: plaques.length - linkedCount, gold: false },
               ].map((card) => (
-                <article key={card.label} className="bg-[#171717] border border-[#292929] rounded-2xl p-5 md:p-6 flex flex-col gap-2">
-                  <p className="text-xs uppercase tracking-widest text-[#8c8c8c]">{card.label}</p>
-                  <p className={`text-3xl md:text-4xl font-bold ${card.gold ? 'text-gold' : 'text-white'}`}>{card.value}</p>
+                <article key={card.label} className="bg-[#171717] border border-[#292929] rounded-2xl p-3.5 sm:p-5 md:p-6 flex flex-col gap-2 min-w-0">
+                  <p className="text-[10px] sm:text-xs uppercase tracking-wide sm:tracking-widest text-[#8c8c8c] break-words">{card.label}</p>
+                  <p className={`text-2xl sm:text-3xl md:text-4xl font-bold ${card.gold ? 'text-gold' : 'text-white'}`}>{card.value}</p>
                 </article>
               ))}
             </section>
@@ -148,7 +148,7 @@ export default function AdminPlaquesPage() {
               Pour activer une plaque : connectez-vous sur votre téléphone, scannez la plaque chez le commerçant et choisissez son commerce.
             </p>
 
-            <div className="inline-flex items-center gap-1 bg-[#171717] border border-[#292929] rounded-xl p-1 self-start">
+            <div className="inline-flex flex-wrap max-w-full items-center gap-1 bg-[#171717] border border-[#292929] rounded-xl p-1 self-start">
               {filterBtn('all', 'Toutes')}
               {filterBtn('linked', 'Activées')}
               {filterBtn('free', 'Libres')}

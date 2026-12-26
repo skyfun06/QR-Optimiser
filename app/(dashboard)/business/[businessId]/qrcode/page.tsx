@@ -212,8 +212,8 @@ export default function QrCodePage() {
             {/* ════════ SCÈNE — plaque mise en valeur ════════ */}
             <div
               className={[
-                'relative overflow-hidden rounded-3xl border border-[#292929] bg-gradient-to-b from-[#161616] to-[#101010] p-6 md:p-8',
-                'flex flex-col items-center justify-center min-h-[380px] md:min-h-[520px]',
+                'relative overflow-hidden rounded-3xl border border-[#292929] bg-gradient-to-b from-[#161616] to-[#101010] px-5 pt-12 pb-6 md:p-8',
+                'flex flex-col items-center justify-center min-h-[340px] md:min-h-[520px]',
                 mounted ? 'animate-fade-up' : 'opacity-0',
               ].join(' ')}
             >
@@ -271,9 +271,9 @@ export default function QrCodePage() {
               </p>
 
               {/* Plaque flottante + ombre au sol */}
-              <div className="relative z-10 flex flex-col items-center">
+              <div className="relative z-10 w-full flex flex-col items-center">
                 <div
-                  className="animate-float"
+                  className="animate-float w-full flex justify-center"
                   style={{ filter: 'drop-shadow(0 26px 50px rgba(0,0,0,0.65)) drop-shadow(0 0 48px rgba(201,151,58,0.14))' }}
                 >
                   {poster}

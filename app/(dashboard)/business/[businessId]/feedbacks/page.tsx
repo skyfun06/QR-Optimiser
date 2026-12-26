@@ -314,7 +314,7 @@ export default function FeedbackHistoryPage() {
             </p>
           </div>
         ) : feedbacks.length === 0 ? (
-          <div className="w-full rounded-2xl bg-[#171717] border border-[#292929] p-10 flex flex-col items-center text-center gap-3 animate-scale-in">
+          <div className="w-full rounded-2xl bg-[#171717] border border-[#292929] p-6 md:p-10 flex flex-col items-center text-center gap-3 animate-scale-in">
             <span className="grid place-items-center h-14 w-14 rounded-full bg-[#C9973A]/10 text-gold">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -330,16 +330,16 @@ export default function FeedbackHistoryPage() {
             {/* KPI */}
             <div className={['w-full grid grid-cols-3 gap-3 md:gap-6', mounted ? 'animate-fade-up stagger-1' : 'opacity-0'].join(' ')}>
               {kpis.map((k) => (
-                <div key={k.label} className="w-full flex flex-col items-start bg-[#171717] border border-[#292929] rounded-2xl p-4 md:p-5 gap-1">
-                  <p className="text-[11px] md:text-xs uppercase tracking-widest text-[#8c8c8c]">{k.label}</p>
-                  <p className={['text-3xl md:text-4xl font-bold', k.gold ? 'text-gold' : 'text-white'].join(' ')}>{k.value}</p>
+                <div key={k.label} className="w-full min-w-0 flex flex-col items-start bg-[#171717] border border-[#292929] rounded-2xl p-3 sm:p-4 md:p-5 gap-1">
+                  <p className="text-[10px] sm:text-[11px] md:text-xs uppercase tracking-wide sm:tracking-widest text-[#8c8c8c] leading-tight">{k.label}</p>
+                  <p className={['text-2xl sm:text-3xl md:text-4xl font-bold', k.gold ? 'text-gold' : 'text-white'].join(' ')}>{k.value}</p>
                 </div>
               ))}
             </div>
 
             {/* Toolbar */}
             <div className={['w-full flex flex-col gap-3 bg-[#171717] border border-[#292929] rounded-2xl p-3 md:p-4', mounted ? 'animate-fade-up stagger-2' : 'opacity-0'].join(' ')}>
-              <div className="inline-flex flex-row items-center gap-1 bg-[#0d0d0d] border border-[#292929] rounded-xl p-1 self-start">
+              <div className="w-full sm:w-auto inline-flex flex-row items-center gap-1 bg-[#0d0d0d] border border-[#292929] rounded-xl p-1 self-start">
                 {segments.map((seg) => {
                   const active = statusFilter === seg.id
                   return (
@@ -348,7 +348,7 @@ export default function FeedbackHistoryPage() {
                       type="button"
                       onClick={() => { setStatusFilter(seg.id); setCurrentPage(1) }}
                       className={[
-                        'inline-flex items-center gap-1.5 text-xs md:text-sm px-3 py-2 rounded-lg min-h-[40px] transition-all duration-200 cursor-pointer whitespace-nowrap',
+                        'flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 text-xs md:text-sm px-2 sm:px-3 py-2 rounded-lg min-h-[40px] transition-all duration-200 cursor-pointer whitespace-nowrap',
                         active ? 'text-[#0d0d0d] font-semibold' : 'text-[#8c8c8c] hover:text-white hover:bg-white/5',
                       ].join(' ')}
                       style={active ? { background: 'linear-gradient(135deg, #C9973A, #e6b84a)' } : undefined}
@@ -368,7 +368,7 @@ export default function FeedbackHistoryPage() {
               </div>
 
               <div className="w-full flex flex-col md:flex-row gap-2 md:gap-3">
-                <div className="flex-1 flex items-center gap-2 bg-[#0d0d0d] border border-[#292929] rounded-xl px-3 min-h-[44px]">
+                <div className="flex-1 min-w-0 flex items-center gap-2 bg-[#0d0d0d] border border-[#292929] rounded-xl px-3 min-h-[44px]">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8c8c8c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0">
                     <circle cx="11" cy="11" r="8" />
                     <path d="m21 21-4.3-4.3" />

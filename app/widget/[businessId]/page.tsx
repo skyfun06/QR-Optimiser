@@ -189,6 +189,7 @@ export default async function WidgetPage({
           style={{
             boxSizing: 'border-box',
             width: 288,
+            maxWidth: '100%',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -311,6 +312,8 @@ export default async function WidgetPage({
           boxShadow: theme.shadow,
           fontFamily: FONT,
           whiteSpace: 'nowrap',
+          maxWidth: '100%',
+          overflow: 'hidden',
         }}
       >
         {hasReviews ? (

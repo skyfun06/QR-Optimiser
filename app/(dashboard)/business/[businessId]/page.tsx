@@ -257,7 +257,7 @@ function IconCornerDownRight({ size = 12 }: { size?: number }) {
 /* ─── PeriodSelector ─────────────────────────────────────── */
 function PeriodSelector({ value, onChange }: { value: PeriodId; onChange: (p: PeriodId) => void }) {
   return (
-    <div className="inline-flex flex-row items-center gap-1 bg-[#171717] border border-[#292929] rounded-2xl p-1">
+    <div className="w-full sm:w-auto inline-flex flex-row items-center gap-1 bg-[#171717] border border-[#292929] rounded-2xl p-1">
       {PERIODS.map((p) => {
         const active = p.id === value
         return (
@@ -266,7 +266,7 @@ function PeriodSelector({ value, onChange }: { value: PeriodId; onChange: (p: Pe
             type="button"
             onClick={() => onChange(p.id)}
             className={[
-              'text-xs md:text-sm px-3 md:px-4 py-2 rounded-xl min-h-[40px] transition-all duration-200 cursor-pointer whitespace-nowrap active:scale-[0.97]',
+              'flex-1 sm:flex-none text-xs md:text-sm px-2.5 sm:px-3 md:px-4 py-2 rounded-xl min-h-[40px] transition-all duration-200 cursor-pointer whitespace-nowrap active:scale-[0.97]',
               active ? 'bg-gold text-[#0d0d0d] font-semibold' : 'text-[#8c8c8c] hover:text-white hover:bg-white/5',
             ].join(' ')}
           >
@@ -291,7 +291,7 @@ function ConversionFunnel({ scans, ratings, google }: { scans: number; ratings: 
 
   return (
     <div className="w-full flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
         <p className="text-xs uppercase tracking-widest text-[#8c8c8c]">Tunnel de conversion</p>
         {scans > 0 && (
           <span className="shrink-0 py-0.5 px-2 text-xs rounded-full bg-[#3a2f1d] text-gold font-medium">
@@ -318,6 +318,7 @@ function ConversionFunnel({ scans, ratings, google }: { scans: number; ratings: 
                     className="grow-x h-full rounded-xl flex items-center"
                     style={{
                       width: `${width}%`,
+                      minWidth: '3rem',
                       background: `linear-gradient(90deg, ${s.color}, ${s.color}cc)`,
                       animationDelay: `${i * 120}ms`,
                     }}
@@ -325,7 +326,7 @@ function ConversionFunnel({ scans, ratings, google }: { scans: number; ratings: 
                     <span className="pl-3 text-sm font-bold text-[#0d0d0d] truncate">{s.value}</span>
                   </div>
                 </div>
-                <div className="w-[130px] shrink-0 flex flex-col">
+                <div className="w-[104px] sm:w-[130px] shrink-0 flex flex-col">
                   <span className="text-sm text-[#e5e5e5] leading-tight">{s.label}</span>
                   <span className="text-[11px] text-[#666] leading-tight">{s.hint}</span>
                 </div>
@@ -402,7 +403,7 @@ function ActivityHeatmap({ grid, max, peak }: {
       </div>
 
       <div className="w-full overflow-x-auto">
-        <div style={{ minWidth: '520px' }} className="flex flex-col gap-1">
+        <div style={{ minWidth: '440px' }} className="flex flex-col gap-1">
           {/* En-tête des heures (toutes les 3h) */}
           <div className="flex flex-row items-center gap-1">
             <div className="w-8 shrink-0" />
@@ -462,12 +463,13 @@ function BarChartSvg({
     return Math.max(10, ((count / maxCount) * (100 - padT - 2)))
   }
 
-  function handleMouseMove(e: React.MouseEvent<SVGSVGElement>) {
+  function handleMouseMove(e: React.PointerEvent<SVGSVGElement>) {
     const rect = e.currentTarget.getBoundingClientRect()
     const xPct = (e.clientX - rect.left) / rect.width
     const idx  = Math.max(0, Math.min(n - 1, Math.floor(xPct * n)))
     setHoveredIdx(idx)
-    setTooltipLeft(((idx + 0.5) / n) * rect.width)
+    // Bornée pour que l'infobulle ne sorte pas de la carte aux extrémités
+    setTooltipLeft(Math.min(rect.width - 32, Math.max(32, ((idx + 0.5) / n) * rect.width)))
   }
 
   const trendPoints = counts.map((c, i) => {
@@ -489,8 +491,9 @@ function BarChartSvg({
           viewBox="0 0 100 100"
           style={{ width: '100%', height: '140px' }}
           preserveAspectRatio="none"
-          onMouseMove={handleMouseMove}
-          onMouseLeave={() => setHoveredIdx(null)}
+          onPointerMove={handleMouseMove}
+          onPointerDown={handleMouseMove}
+          onPointerLeave={() => setHoveredIdx(null)}
         >
           {counts.map((count, i) => {
             const h = barH(count)
@@ -538,7 +541,7 @@ function BarChartSvg({
 
       <div className="w-full flex">
         {labels.map((label, i) => (
-          <span key={i} className="flex-1 text-center" style={{ fontSize: '9px', color: '#555' }}>
+          <span key={i} className={`flex-1 min-w-0 text-center${i % 2 ? ' invisible sm:visible' : ''}`} style={{ fontSize: '9px', color: '#555' }}>
             {label}
           </span>
         ))}
@@ -569,12 +572,12 @@ function LineChartSvg({
   function toX(i: number) { return padL + (n > 1 ? (i / (n - 1)) : 0.5) * chartW }
   function toY(v: number) { return padT + (1 - v / maxVal) * chartH }
 
-  function handleMouseMove(e: React.MouseEvent<SVGSVGElement>) {
+  function handleMouseMove(e: React.PointerEvent<SVGSVGElement>) {
     const rect = e.currentTarget.getBoundingClientRect()
     const xPct = (e.clientX - rect.left) / rect.width
     const idx  = Math.max(0, Math.min(n - 1, Math.round(xPct * (n - 1))))
     setHoveredIdx(idx)
-    setTooltipLeft((n > 1 ? idx / (n - 1) : 0.5) * rect.width)
+    setTooltipLeft(Math.min(rect.width - 28, Math.max(28, (n > 1 ? idx / (n - 1) : 0.5) * rect.width)))
   }
 
   const gridYs = [0.25, 0.5, 0.75].map(pct => padT + pct * chartH)
@@ -600,8 +603,9 @@ function LineChartSvg({
           viewBox="0 0 100 100"
           style={{ width: '100%', height: '140px' }}
           preserveAspectRatio="none"
-          onMouseMove={handleMouseMove}
-          onMouseLeave={() => setHoveredIdx(null)}
+          onPointerMove={handleMouseMove}
+          onPointerDown={handleMouseMove}
+          onPointerLeave={() => setHoveredIdx(null)}
         >
           {gridYs.map((y, i) => (
             <line key={i} x1={padL} y1={y.toFixed(2)} x2={100 - padR} y2={y.toFixed(2)}
@@ -1087,7 +1091,7 @@ export default function DashboardPage() {
           </div>
         )}
         {!loading && !error && !business && (
-          <div className="rounded-2xl bg-[#171717] border border-[#222222] p-8">
+          <div className="rounded-2xl bg-[#171717] border border-[#222222] p-5 md:p-8">
             <h2 className="text-lg font-semibold mb-2">Configurez votre commerce d&apos;abord</h2>
             <p className="text-sm text-[#8c8c8c]">Aucun commerce n&apos;est associé à votre compte pour le moment.</p>
           </div>
@@ -1118,7 +1122,7 @@ export default function DashboardPage() {
               <p className="text-sm text-[#8c8c8c]">
                 Vue d&apos;ensemble · <span className="text-[#e5e5e5]">{periodLabel}</span>
               </p>
-              <div className="flex items-center gap-2">
+              <div className="w-full sm:w-auto flex flex-wrap items-center gap-2">
                 <PeriodSelector value={period} onChange={setPeriod} />
                 <ExportMenu busy={exporting} onSelect={handleExport} comingSoon={FEATURES_COMING_SOON} />
               </div>
@@ -1326,7 +1330,7 @@ export default function DashboardPage() {
                   Feedbacks récents
                 </p>
                 <div className="flex-1 min-h-0 overflow-y-auto">
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
                     {recentFeedbacks.length === 0 ? (
                       <p className="text-sm text-[#8c8c8c]">Aucun feedback sur cette période</p>
                     ) : (
@@ -1379,7 +1383,7 @@ export default function DashboardPage() {
                         <div className="history-row w-full flex flex-row justify-between items-center gap-3 flex-wrap">
                           <p className="text-sm text-[#8c8c8c] shrink-0 min-w-[80px]">{formatReviewDateFr(item.created_at)}</p>
                           {item.message?.trim() ? (
-                            <p className="flex-1 text-xs text-[#666] truncate min-w-0">{item.message.trim()}</p>
+                            <p className="order-last basis-full sm:order-none sm:basis-0 flex-1 text-xs text-[#666] truncate min-w-0">{item.message.trim()}</p>
                           ) : null}
                           <div className="flex flex-row items-center gap-2 shrink-0">
                             <StarRow rating={item.rating} size={14} />

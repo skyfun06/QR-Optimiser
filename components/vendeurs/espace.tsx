@@ -25,7 +25,7 @@ type Vendeur = { prenom: string | null; statut: string | null; code: string | nu
 
 type TabId = 'dashboard' | 'prospection' | 'qr' | 'formation'
 
-type TabDef = { id: TabId; label: string; icon: ReactNode }
+type TabDef = { id: TabId; label: string; shortLabel?: string; icon: ReactNode }
 
 const IconGrid = (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -59,7 +59,7 @@ const IconMap = (
   </svg>
 )
 
-const TAB_DASHBOARD: TabDef = { id: 'dashboard', label: 'Tableau de bord', icon: IconGrid }
+const TAB_DASHBOARD: TabDef = { id: 'dashboard', label: 'Tableau de bord', shortLabel: 'Accueil', icon: IconGrid }
 const TAB_PROSPECTION: TabDef = { id: 'prospection', label: 'Prospection', icon: IconMap }
 const TAB_QR: TabDef = { id: 'qr', label: 'Mon QR', icon: IconQr }
 const TAB_FORMATION: TabDef = { id: 'formation', label: 'Formation', icon: IconBook }
@@ -93,14 +93,21 @@ function VendeurTabBar({
               onClick={() => onChange(t.id)}
               aria-current={isActive ? 'page' : undefined}
               className={[
-                'flex-1 md:flex-none flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2',
-                'min-h-[54px] md:min-h-[46px] px-3 md:px-6 rounded-xl text-xs md:text-sm font-medium',
+                'flex-1 md:flex-none min-w-0 flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2',
+                'min-h-[54px] md:min-h-[46px] px-1 sm:px-3 md:px-6 rounded-xl text-[11px] sm:text-xs md:text-sm font-medium',
                 'transition-colors duration-200 active:scale-[0.97]',
                 isActive ? 'bg-gold text-[#0d0d0d]' : 'text-[#8c8c8c] hover:text-white hover:bg-white/5',
               ].join(' ')}
             >
               <span className="shrink-0">{t.icon}</span>
-              <span className="whitespace-nowrap">{t.label}</span>
+              {t.shortLabel ? (
+                <>
+                  <span className="sm:hidden whitespace-nowrap">{t.shortLabel}</span>
+                  <span className="hidden sm:inline whitespace-nowrap">{t.label}</span>
+                </>
+              ) : (
+                <span className="max-w-full truncate whitespace-nowrap">{t.label}</span>
+              )}
             </button>
           )
         })}
@@ -127,7 +134,7 @@ function FormationVolets({ statut, prenom }: { statut: string | null | undefined
             type="button"
             onClick={() => setVolet(v.id)}
             aria-pressed={volet === v.id}
-            className={`min-h-[44px] px-2 rounded-xl text-sm font-medium transition-colors ${
+            className={`min-h-[44px] px-2 rounded-xl text-[13px] sm:text-sm font-medium leading-tight transition-colors ${
               volet === v.id ? 'bg-gold text-[#0d0d0d]' : 'text-[#8c8c8c] hover:text-white'
             }`}
           >

@@ -18,6 +18,27 @@
    ============================================================ */
 html {
   scroll-behavior: smooth;
+  /* iOS : pas de grossissement automatique du texte en paysage */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Garde-fou responsive : aucun élément décoratif (halos, anneaux, textes
+   géants) ne peut créer de défilement horizontal. `clip` (et non `hidden`)
+   préserve position: sticky. */
+html, body {
+  overflow-x: clip;
+}
+
+/* Mobile : un champ en dessous de 16 px déclenche le zoom automatique d'iOS
+   Safari au focus (la page « saute » et reste zoomée). On remonte à 16 px les
+   seuls champs à petite police, sous 768 px. */
+@media (max-width: 767px) {
+  input[class*="text-xs"], input[class*="text-sm"], input[class*="text-[1"],
+  textarea[class*="text-xs"], textarea[class*="text-sm"], textarea[class*="text-[1"],
+  select[class*="text-xs"], select[class*="text-sm"], select[class*="text-[1"] {
+    font-size: 16px;
+  }
 }
 
 body {
@@ -127,6 +148,10 @@ input:focus, textarea:focus, select:focus {
 
 .hover-lift { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
 .hover-lift:hover { transform: translateY(-2px); box-shadow: 0 14px 34px -16px rgba(0, 0, 0, 0.8); }
+/* Écrans tactiles : pas d'effet de survol « collant » qui soulève la carte après un tap */
+@media (hover: none) {
+  .hover-lift:hover { transform: none; }
+}
 
 .skeleton {
   background: linear-gradient(90deg, #1a1a1a 0%, #242424 50%, #1a1a1a 100%);

@@ -49,7 +49,7 @@ function AdminTabs({ active }: { active: 'clients' | 'stats' | 'referrals' | 've
     </Link>
   )
   return (
-    <div className="inline-flex items-center gap-1 bg-[#171717] border border-[#292929] rounded-xl p-1 self-start">
+    <div className="inline-flex flex-wrap max-w-full items-center gap-1 bg-[#171717] border border-[#292929] rounded-xl p-1 self-start">
       {tab('/admin/clients', 'Clients', active === 'clients')}
       {tab('/admin/stats', 'Statistiques', active === 'stats')}
       {tab('/admin/referrals', 'Parrainages', active === 'referrals')}
@@ -132,7 +132,7 @@ export default function AdminReferralsPage() {
     <div className="min-h-screen bg-[#0d0d0d]">
       <DashboardHeader subtitle="Backoffice administrateur" onSignOutError={(message) => setError(message)} />
 
-      <div className="p-4 flex flex-col gap-4">
+      <div className="w-full max-w-7xl mx-auto px-4 md:px-8 py-4 md:py-6 flex flex-col gap-4">
         <AdminTabs active="referrals" />
 
         {error && (
@@ -147,10 +147,10 @@ export default function AdminReferralsPage() {
           </div>
         ) : (
           <>
-            <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <section className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
               {cards.map((card) => (
-                <article key={card.label} className="bg-[#171717] border border-[#292929] rounded-2xl p-5 md:p-6 flex flex-col gap-2">
-                  <p className="text-xs uppercase tracking-widest text-[#8c8c8c]">{card.label}</p>
+                <article key={card.label} className="bg-[#171717] border border-[#292929] rounded-2xl p-3.5 sm:p-5 md:p-6 flex flex-col gap-2 min-w-0">
+                  <p className="text-[10px] sm:text-xs uppercase tracking-wide sm:tracking-widest text-[#8c8c8c] break-words">{card.label}</p>
                   <p className={`text-2xl md:text-3xl font-bold ${card.gold ? 'text-gold' : 'text-white'}`}>{card.value}</p>
                 </article>
               ))}
