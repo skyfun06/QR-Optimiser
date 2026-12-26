@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalList, LegalPage, LegalSection, MailLink } from "@/components/legal-page";
-import { FORMULES } from "@/lib/vendeur-commerce";
+import { OFFRE } from "@/lib/vendeur-commerce";
 
 export const metadata: Metadata = { title: "Conditions générales d'utilisation" };
 
@@ -11,7 +11,7 @@ const REFERRAL_PCT = 20;
 
 export default function CguPage() {
   return (
-    <LegalPage title="Conditions Générales d'Utilisation" updated="novembre 2026">
+    <LegalPage title="Conditions Générales d'Utilisation" updated="décembre 2026">
       <LegalSection title="1. Objet">
         <p>
           Les présentes Conditions Générales d&apos;Utilisation (CGU) régissent l&apos;accès et l&apos;utilisation du
@@ -30,7 +30,7 @@ export default function CguPage() {
       </LegalSection>
 
       <LegalSection title="2. Description du service">
-        <p>Selon la formule souscrite, ScanAvis comprend :</p>
+        <p>L&apos;abonnement ScanAvis comprend :</p>
         <LegalList>
           <li>un QR code personnalisé lié à la fiche Google du commerce, avec une affiche prête à imprimer ;</li>
           <li>
@@ -39,11 +39,11 @@ export default function CguPage() {
             <strong>Le client reste toujours libre de publier son avis sur Google, quelle que soit sa note</strong>{" "}
             (un lien vers Google lui est proposé dans tous les cas) ;
           </li>
-          <li>un programme de fidélité à tampons, sans application ni carte papier (formule Premium et période d&apos;essai, voir article 5) ;</li>
+          <li>un programme de fidélité à tampons, sans application ni carte papier ;</li>
           <li>un widget d&apos;avis à intégrer sur le site du commerce ;</li>
           <li>un tableau de bord (avis, retours privés, scans, fidélité), un export PDF et un bilan mensuel ;</li>
           <li>un programme de parrainage entre commerçants (article 9) ;</li>
-          <li>pour la formule Premium, une plaque sans contact à poser sur le comptoir.</li>
+          <li>une plaque sans contact à poser sur le comptoir.</li>
         </LegalList>
       </LegalSection>
 
@@ -64,8 +64,8 @@ export default function CguPage() {
         <p>
           Chaque nouveau commerce bénéficie d&apos;une <strong>période d&apos;essai de 30 jours</strong> à compter de sa
           création, donnant accès à l&apos;ensemble des fonctionnalités, programme de fidélité compris. Il ne s&apos;agit
-          pas d&apos;une formule gratuite : à son terme, le commerçant choisit l&apos;une des formules payantes ci-dessous. Aucun montant n&apos;est prélevé pendant
-          l&apos;essai.
+          pas d&apos;une formule gratuite : à son terme, le commerçant active l&apos;abonnement décrit à l&apos;article 5. Aucun
+          montant n&apos;est prélevé pendant l&apos;essai.
         </p>
         <p>
           À la fin de l&apos;essai, l&apos;accès au tableau de bord est suspendu jusqu&apos;à l&apos;activation
@@ -78,21 +78,16 @@ export default function CguPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="5. Formules, prix et paiement">
-        <LegalList>
-          <li>
-            Formule <strong>{FORMULES.qr.label}</strong> : <strong>{FORMULES.qr.prixMensuel} € par mois</strong> ;
-          </li>
-          <li>
-            Formule <strong>{FORMULES.qr_nfc.label}</strong> : <strong>{FORMULES.qr_nfc.prixMensuel} € par mois</strong>.
-          </li>
-        </LegalList>
+      <LegalSection title="5. Prix et paiement">
         <p>
-          La formule <strong>{FORMULES.qr.label}</strong> comprend l&apos;ensemble des fonctionnalités décrites à
-          l&apos;article 2, à l&apos;exception du programme de fidélité et de la plaque sans contact, réservés à la formule
-          <strong> {FORMULES.qr_nfc.label}</strong>. En cas de passage à la formule {FORMULES.qr.label}, le programme de
-          fidélité est mis en pause : il n&apos;est plus proposé aux clients, mais les cartes, tampons et paliers sont
-          conservés et redeviennent disponibles en cas de retour à la formule {FORMULES.qr_nfc.label}.
+          ScanAvis est proposé en une <strong>formule unique à {OFFRE.prixMensuel} € par mois</strong>, qui comprend
+          l&apos;ensemble des fonctionnalités décrites à l&apos;article 2, programme de fidélité et plaque sans contact
+          compris.
+        </p>
+        <p>
+          Le prix peut évoluer. Tout changement est annoncé par email au moins <strong>30 jours</strong> avant de
+          s&apos;appliquer. Le commerçant qui ne l&apos;accepte pas peut résilier son abonnement avant cette date,
+          dans les conditions de l&apos;article 6 : le nouveau prix ne lui est alors jamais facturé.
         </p>
         <p>
           Les prix sont indiqués en euros. L&apos;éditeur relevant du régime de la micro-entreprise, la TVA n&apos;est
@@ -101,7 +96,7 @@ export default function CguPage() {
         <p>
           L&apos;abonnement est payable mensuellement et d&apos;avance, par prélèvement sur la carte enregistrée. Le
           paiement est traité de manière sécurisée par <strong>Stripe</strong> ; ScanAvis ne stocke aucune donnée
-          bancaire. Un changement de formule en cours de mois est facturé au prorata.
+          bancaire.
         </p>
         <p>
           En cas d&apos;échec de paiement, ScanAvis vous en informe et peut suspendre l&apos;accès au service tant que
@@ -148,8 +143,8 @@ export default function CguPage() {
           client et par jour.
         </p>
         <p>
-          Le programme est disponible pendant la période d&apos;essai puis avec la formule {FORMULES.qr_nfc.label}.
-          Lorsqu&apos;il est mis en pause (passage à la formule {FORMULES.qr.label} ou fin d&apos;abonnement), le
+          Le programme est disponible pendant la période d&apos;essai puis tant que l&apos;abonnement est actif.
+          Lorsqu&apos;il est mis en pause (fin d&apos;essai sans abonnement ou fin d&apos;abonnement), le
           commerçant reste tenu d&apos;honorer les récompenses déjà obtenues par ses clients.
         </p>
         <p>

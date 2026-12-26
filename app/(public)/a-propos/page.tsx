@@ -123,7 +123,7 @@ export default function AProposPage() {
               <div className="flex flex-col gap-1">
                 <h3 className="text-white font-semibold text-sm">Abordable pour tous</h3>
                 <p className="text-[#8c8c8c] text-sm leading-relaxed">
-                  Avis Google dès 35 €/mois, carte de fidélité avec le Premium à 40 €/mois. 30 jours d&apos;essai, tout inclus, sans engagement
+                  40 €/mois tout compris : avis Google, carte de fidélité et plaque NFC. 30 jours d&apos;essai, sans engagement
                   ni frais cachés. Résiliable à tout moment.
                 </p>
               </div>

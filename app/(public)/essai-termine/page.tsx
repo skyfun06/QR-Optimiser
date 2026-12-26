@@ -6,7 +6,7 @@ export const metadata = {
 
 // Page vers laquelle le proxy renvoie un commerce sans accès (essai terminé,
 // abonnement résilié ou compte suspendu). Le chemin principal est l'activation
-// de l'abonnement : /subscription gère la fin d'essai (choix de la formule).
+// de l'abonnement : /subscription gère la fin d'essai (formule unique à 40 €).
 export default function EssaiTerminePage() {
   return (
     <div className="w-full min-h-screen flex flex-col justify-center items-center gap-4 px-4 py-8">
@@ -17,7 +17,7 @@ export default function EssaiTerminePage() {
           </h1>
           <p className="text-sm md:text-base text-[#c7c7c7] leading-relaxed">
             Votre essai est terminé ou votre abonnement n&apos;est plus actif.
-            Vos données sont conservées : choisissez votre formule et vous
+            Vos données sont conservées : activez votre abonnement et vous
             retrouvez tout à l&apos;identique.
           </p>
         </div>
@@ -27,7 +27,7 @@ export default function EssaiTerminePage() {
             href="/subscription"
             className="w-full min-h-[48px] flex justify-center items-center gap-2 bg-gold text-[#12100e] font-semibold rounded-2xl py-3 transition-all hover:brightness-110 active:scale-[0.98]"
           >
-            Choisir ma formule
+            Activer mon abonnement
           </Link>
           <Link
             href="/contact"
