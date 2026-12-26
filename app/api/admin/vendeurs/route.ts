@@ -3,6 +3,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { declencherCommissionSiVente } from '@/lib/vendeur-commissions'
+import { FORMULE_OFFRE } from '@/lib/vendeur-commerce'
 
 export const dynamic = 'force-dynamic'
 
@@ -312,7 +313,7 @@ async function accepterReclamation(reclamationId: string, businessId: string | n
       vendeur_id: recla.vendeur_id,
       business_id: businessId,
       business_nom: business.name,
-      formule: 'qr',
+      formule: FORMULE_OFFRE,
       statut_commerce: 'essai',
     })
     .select('id')

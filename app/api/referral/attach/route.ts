@@ -3,6 +3,7 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { REFERRAL_ATTACH_WINDOW_MS } from '@/lib/referral'
+import { FORMULE_OFFRE } from '@/lib/vendeur-commerce'
 
 export const dynamic = 'force-dynamic'
 
@@ -73,7 +74,7 @@ async function attacherVente(userId: string, vendeurId: string, businessIdHint: 
     vendeur_id: vendeurId,
     business_id: businessId,
     business_nom: businessNom,
-    formule: 'qr',
+    formule: FORMULE_OFFRE,
     statut_commerce: 'essai',
   })
   if (error) {

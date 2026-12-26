@@ -2,12 +2,12 @@ import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { supabaseAdmin } from '@/lib/supabase-admin'
-import { FORMULES } from '@/lib/vendeur-commerce'
+import { OFFRE } from '@/lib/vendeur-commerce'
 
 const ADMIN_EMAIL = 'lborrelli248@gmail.com'
-// Estimation du revenu mensuel à la formule de base : la formule de chaque
-// abonné n'est pas stockée sur le commerce (seules les ventes vendeur la gardent).
-const MONTHLY_PRICE_EUR = FORMULES.qr.prixMensuel
+// Revenu mensuel estimé : formule unique, au prix affiché (hors remises de
+// parrainage, appliquées sur les factures Stripe).
+const MONTHLY_PRICE_EUR = OFFRE.prixMensuel
 
 type BusinessRow = {
   id: string

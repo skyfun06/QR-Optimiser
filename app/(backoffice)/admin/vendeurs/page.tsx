@@ -4,6 +4,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { DashboardHeader } from '@/components/dashboard-header'
 import { ANCIENNES_QUESTIONS, VENDEUR_QUESTIONS } from '@/lib/vendeur-questions'
+import { OFFRE } from '@/lib/vendeur-commerce'
 
 type Candidature = {
   id: string
@@ -84,8 +85,9 @@ function formatDateFr(iso: string | null) {
 function formatEuro(value: number) {
   return value.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
-function formuleLabel(f: string) {
-  return f === 'qr_nfc' ? 'Premium' : 'Essentiel'
+// Formule unique : les anciennes valeurs (qr / qr_nfc) affichent toutes l'offre.
+function formuleLabel() {
+  return `${OFFRE.label} ${OFFRE.prixMensuel} €`
 }
 function versementLabel(part: number) {
   return part === 1 ? 'Versement 1er mois' : part === 2 ? 'Versement 3e mois' : part === 3 ? 'Versement 6e mois' : `Versement ${part}`
@@ -610,7 +612,7 @@ export default function AdminVendeursPage() {
                         <tr key={v.id} className="border-b border-[#292929] last:border-b-0">
                           <td className="p-4 text-white">{v.vendeurNom}</td>
                           <td className="p-4 text-[#c7c7c7]">{v.businessNom}</td>
-                          <td className="p-4 text-[#c7c7c7] text-sm">{formuleLabel(v.formule)}</td>
+                          <td className="p-4 text-[#c7c7c7] text-sm">{formuleLabel()}</td>
                           <td className="p-4 text-[#c7c7c7] text-sm">{formatDateFr(v.dateSignature)}</td>
                           <td className="p-4 text-[#c7c7c7] text-sm">{COMMERCE_STATUT[v.statutCommerce]}</td>
                         </tr>

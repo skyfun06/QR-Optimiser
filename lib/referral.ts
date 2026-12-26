@@ -1,6 +1,6 @@
 import type Stripe from 'stripe'
 import { supabaseAdmin } from '@/lib/supabase-admin'
-import { FORMULES } from '@/lib/vendeur-commerce'
+import { OFFRE } from '@/lib/vendeur-commerce'
 
 // -----------------------------------------------------------------------------
 // Parrainage commerçant (un commerce recommande ScanAvis à un autre commerce).
@@ -23,7 +23,7 @@ export const REFERRAL_ATTACH_WINDOW_MS = 48 * 60 * 60 * 1000
 export const REFERRAL_CREDIT_TYPE = 'referral_credit'
 
 /** Remise mensuelle par défaut quand le prix réel d'un filleul est inconnu. */
-export const DEFAULT_MONTHLY_CREDIT_CENTS = Math.round(FORMULES.qr.prixMensuel * 100 * REFERRAL_RATE)
+export const DEFAULT_MONTHLY_CREDIT_CENTS = Math.round(OFFRE.prixMensuel * 100 * REFERRAL_RATE)
 
 /**
  * Client Stripe existant d'un utilisateur (abonnement en priorité, puis carte
