@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import Image from "next/image";
 import heroBackground from "@/public/images/background.jpg";
 import { SiteHeader } from "@/components/site-header";
@@ -137,6 +137,30 @@ const STYLES = `
     font-size: clamp(1.75rem, min(6.4vw, 7.6vh), 4.5rem);
     line-height: 1.06;
   }
+  /* Titres de section : même échelle du haut au bas de la page */
+  .section-title {
+    font-size: clamp(2rem, 5.2vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+    max-width: 20ch;
+  }
+  /* Hooks : une phrase plein écran qui s'allume mot par mot au scroll */
+  .hook {
+    font-size: clamp(2.75rem, 11vw, 7.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    font-weight: 900;
+  }
+  .hook-word {
+    display: inline-block;
+    opacity: 0.12;
+    filter: blur(6px);
+    transform: translateY(0.25em);
+    transition: opacity 0.6s ease, filter 0.6s ease, transform 0.6s cubic-bezier(.22,1,.36,1);
+  }
+  [data-animate].visible .hook-word { opacity: 1; filter: none; transform: none; }
+  .hook-glow { text-shadow: 0 0 60px #C9973A66; }
   .hero-lead {
     font-size: clamp(0.875rem, min(1.7vw, 2.2vh), 1.2rem);
     line-height: 1.5;
@@ -327,8 +351,29 @@ const STYLES = `
     .anim-bar     { transition: none !important; }
     .btn-cta      { transition: opacity 0.2s ease !important; }
     .stamp        { opacity: 1 !important; animation: none !important; }
+    .hook-word    { opacity: 1 !important; filter: none !important; transform: none !important; transition: none !important; }
   }
 `;
+
+/* Hook plein écran façon vidéo courte : chaque mot s'allume l'un après l'autre */
+function Hook({ lines }: { lines: { text: string; gold?: boolean }[] }) {
+  let n = 0;
+  return (
+    <section className="w-full max-w-7xl mx-auto px-4 md:px-8 py-20 md:py-32">
+      <p data-animate className="hook text-white">
+        {lines.map((line, li) => (
+          <span key={li} className={`block ${line.gold ? "text-gold hook-glow" : ""}`}>
+            {line.text.split(" ").map((w, wi) => (
+              <Fragment key={wi}>
+                <span className="hook-word" style={{ transitionDelay: `${n++ * 110}ms` }}>{w}</span>{" "}
+              </Fragment>
+            ))}
+          </span>
+        ))}
+      </p>
+    </section>
+  );
+}
 
 export default function Home() {
   const [feedIndex, setFeedIndex] = useState(0);
@@ -538,7 +583,7 @@ export default function Home() {
           </div>
 
           <div className="hero-main relative flex-1 min-h-0 w-full max-w-7xl mx-auto px-4 md:px-8 flex flex-col items-start justify-center">
-            <h1 className="hero-title max-w-[1000px] text-white font-bold tracking-[0.1px]">
+            <h1 className="hero-title max-w-[1000px] md:max-w-[min(1000px,60vw)] text-white font-bold tracking-[0.1px]">
               {heroWords.map((word, i) => (
                 <span key={i} className="word-reveal" style={{ animationDelay: `${i * 0.1}s` }}>
                   {word}{""}
@@ -549,7 +594,7 @@ export default function Home() {
               </span>
             </h1>
 
-            <p className="hero-lead max-w-[640px] text-[#8c8c8c] tracking-[0.1px]">
+            <p className="hero-lead max-w-[640px] md:max-w-[min(640px,52vw)] text-[#8c8c8c] tracking-[0.1px]">
               Un seul QR code sur votre comptoir. Vos clients satisfaits publient sur <span className="text-white">Google</span>, les déçus vous parlent <span className="text-white">en privé</span>, et chaque passage remplit leur <span className="text-gold">carte de fidélité</span>. Sans appli, sans carte papier.
             </p>
 
@@ -710,6 +755,9 @@ export default function Home() {
           </div>
         </section>
 
+        {/* ══════════════ HOOK 1 ══════════════ */}
+        <Hook lines={[{ text: "Un client content ne dit rien." }, { text: "Un client déçu le dit à Google.", gold: true }]} />
+
         {/* ══════════════ PROBLÈMES ══════════════ */}
         <section id="problemes" className="w-full max-w-7xl mx-auto px-4 md:px-8 flex flex-col justify-start items-start py-12 md:py-16 gap-6 md:gap-8">
           <p className="text-[#8c8c8c] uppercase text-xs font-bold tracking-[1px]">Les problèmes</p>
@@ -722,7 +770,7 @@ export default function Home() {
                   </div>
                   <p className="text-[#8c8c8c] uppercase text-xs font-bold tracking-[1px]">Constat</p>
                 </div>
-                <h2 className="text-3xl sm:text-4xl lg:text-6xl font-bold">Vos meilleurs clients sont <span className="text-gold">silencieux.</span></h2>
+                <h2 className="section-title">Vos meilleurs clients sont <span className="text-gold">silencieux.</span></h2>
                 <p className="text-[#8c8c8c] text-sm font-light max-w-md">Votre fiche Google ne reflète pas la qualité de votre service. Vous perdez des clients au profit de concurrents <span className="text-[#eb4141]">avec plus d&apos;avis.</span></p>
 
                 {/* Mini résultat de recherche Google : ce que voit un client qui hésite */}
@@ -878,7 +926,7 @@ export default function Home() {
                   </div>
                   <p className="text-[#8c8c8c] uppercase text-xs font-bold tracking-[1px]">Fidélité</p>
                 </div>
-                <h3 className="text-2xl md:text-3xl font-bold">Ils ont aimé… <span className="text-gold">et ne sont jamais revenus.</span></h3>
+                <h3 className="text-3xl md:text-5xl font-extrabold leading-tight tracking-tight">Ils ont aimé… <span className="text-gold">et ne sont jamais revenus.</span></h3>
                 <p className="text-[#8c8c8c] text-sm font-light">Les cartes à tampons papier se perdent, s&apos;oublient au fond d&apos;un portefeuille et ne vous disent rien de vos habitués. Pendant ce temps, le concurrent d&apos;en face, lui, les fait revenir.</p>
               </div>
               <div className="flex flex-row md:flex-col items-end md:items-end gap-3 md:gap-1 shrink-0">
@@ -892,7 +940,7 @@ export default function Home() {
         {/* ══════════════ COMMENT ÇA MARCHE ══════════════ */}
         <section id="resolutions" className="w-full max-w-7xl mx-auto px-4 md:px-8 flex flex-col justify-start items-start py-12 md:py-16 gap-6 md:gap-8">
           <p className="text-[#8c8c8c] uppercase text-xs font-bold tracking-[1px]">Comment ça marche</p>
-          <h2 className="text-xl md:text-2xl lg:text-4xl font-bold">Quatre étapes. <span className="text-gold">Zéro friction.</span></h2>
+          <h2 className="section-title">Quatre étapes. <span className="text-gold">Zéro friction.</span></h2>
           <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 justify-center items-stretch gap-3 md:gap-4">
             <div data-animate data-delay="0" className="card-hover min-h-[231px] w-full flex flex-col justify-start items-start bg-[#171717] rounded-2xl border border-[#292929] gap-3 p-4 md:p-6">
               <div className="w-full flex flex-row justify-between items-center">
@@ -987,11 +1035,14 @@ export default function Home() {
           <p className="w-full text-xs text-[#8c8c8c] text-center">Installation en 2 minutes · Aucune compétence technique nécessaire</p>
         </section>
 
+        {/* ══════════════ HOOK 2 ══════════════ */}
+        <Hook lines={[{ text: "Un avis les fait venir." }, { text: "La fidélité les fait revenir.", gold: true }]} />
+
         {/* ══════════════ FIDÉLITÉ ══════════════ */}
         <section id="fidelite" className="w-full max-w-7xl mx-auto px-4 md:px-8 flex flex-col justify-start items-start py-12 md:py-16 gap-6 md:gap-8">
           <p className="inline-flex items-center gap-2 text-[#8c8c8c] uppercase text-xs font-bold tracking-[1px]">Programme de fidélité <span className="normal-case tracking-normal text-[10px] font-bold text-[#0d0d0d] bg-gold rounded-full px-2 py-0.5">Premium</span></p>
           <div className="flex flex-col gap-3 max-w-3xl">
-            <h2 className="text-xl md:text-2xl lg:text-4xl font-bold">Le même QR code. <span className="text-gold">Une carte de fidélité en plus.</span></h2>
+            <h2 className="section-title">Le même QR code. <span className="text-gold">Une carte de fidélité en plus.</span></h2>
             <p className="text-[#8c8c8c] text-sm md:text-base">À chaque passage, le client scanne votre QR code et sa carte se tamponne toute seule, directement sur son téléphone. Vous choisissez les récompenses, il revient les chercher.</p>
           </div>
 
@@ -1093,7 +1144,7 @@ export default function Home() {
         <section id="outils" className="w-full max-w-7xl mx-auto px-4 md:px-8 flex flex-col justify-start items-start py-12 md:py-16 gap-6 md:gap-8">
           <p className="text-[#8c8c8c] uppercase text-xs font-bold tracking-[1px]">Dans chaque formule</p>
           <div className="flex flex-col gap-3 max-w-3xl">
-            <h2 className="text-xl md:text-2xl lg:text-4xl font-bold">Une seule plateforme. <span className="text-gold">Tout ce qu&apos;il faut pour briller.</span></h2>
+            <h2 className="section-title">Une seule plateforme. <span className="text-gold">Tout ce qu&apos;il faut pour briller.</span></h2>
             <p className="text-[#8c8c8c] text-sm md:text-base">Au-delà des avis et de la fidélité, ScanAvis vous donne les outils pour être vu, rassurer et garder la main.</p>
           </div>
           <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1198,7 +1249,7 @@ export default function Home() {
         {/* ══════════════ RÉSULTATS ══════════════ */}
         <section id="resultats" className="w-full max-w-7xl mx-auto px-4 md:px-8 flex flex-col justify-start items-start py-12 md:py-16 gap-6 md:gap-8">
           <p className="text-[#8c8c8c] uppercase text-xs font-bold tracking-[1px]">Les Résultats</p>
-          <h2 className="text-xl md:text-2xl lg:text-4xl font-bold">Rentable dès le <span className="text-gold">2e client.</span></h2>
+          <h2 className="section-title">Rentable dès le <span className="text-gold">2e client.</span></h2>
           <div className="w-full flex flex-col justify-start items-start gap-2">
             <div className="w-full flex flex-col lg:flex-row justify-start items-start gap-2">
               <div data-animate data-delay="0" className="card-hover w-full flex flex-col items-start justify-start bg-[#171717] p-4 md:p-8 rounded-2xl border border-[#292929] gap-6">
@@ -1222,7 +1273,7 @@ export default function Home() {
                     <div className="h-[8px] bg-gold rounded-full anim-bar" data-bar="90%" />
                   </div>
                 </div>
-                <h2 className="max-w-[500px] text-4xl font-bold">Un nouveau client = ~40€. <br /><span className="text-gold">2 clients = abonnement remboursé.</span></h2>
+                <h2 className="max-w-[500px] text-[26px] leading-tight sm:text-4xl font-bold">Un nouveau client = ~40€. <br /><span className="text-gold">2 clients = abonnement remboursé.</span></h2>
                 <p className="text-xs text-[#8c8c8c]">* La plupart de nos utilisateurs gagnent bien plus que 2 clients/mois.</p>
               </div>
               <div data-animate data-delay="100" className="card-hover w-full lg:max-w-[450px] min-h-[361px] flex flex-col items-start justify-start bg-[#171717] p-4 md:p-8 rounded-2xl border border-[#292929] gap-6">
@@ -1261,7 +1312,7 @@ export default function Home() {
         <section id="tarifs" className="w-full max-w-7xl mx-auto flex flex-col justify-start items-center py-12 md:py-16 px-4 sm:px-8 lg:px-12 gap-6 md:gap-8">
           <div className="w-full flex flex-col justify-start items-start gap-2">
             <p className="text-[#8c8c8c] uppercase text-xs font-bold tracking-[1px]">Nos Tarifs</p>
-            <h2 className="text-xl md:text-2xl lg:text-4xl font-bold">Deux formules. <span className="text-gold">Un mois pour essayer.</span></h2>
+            <h2 className="section-title">Deux formules. <span className="text-gold">Un mois pour essayer.</span></h2>
             <p className="text-[#8c8c8c] text-sm max-w-2xl">Pendant 30 jours, vous profitez de tout, carte de fidélité comprise. Aucun prélèvement pendant l&apos;essai : à la fin, vous choisissez votre formule. Sans engagement.</p>
           </div>
 
@@ -1409,7 +1460,7 @@ export default function Home() {
                 <span className="inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-xs font-medium bg-[#C9973A1a] border border-[#C9973A4d] text-gold">
                   Remise automatique sur votre facture
                 </span>
-                <h2 className="text-2xl md:text-3xl lg:text-5xl font-bold max-w-2xl">Recommandez ScanAvis. <span className="text-gold">Votre abonnement se paie tout seul.</span></h2>
+                <h2 className="section-title">Recommandez ScanAvis. <span className="text-gold">Votre abonnement se paie tout seul.</span></h2>
                 <p className="text-[#8c8c8c] text-sm md:text-base max-w-xl">Vous connaissez d&apos;autres commerçants ? Partagez votre lien personnel. Pour chaque commerce qui s&apos;abonne grâce à vous, <span className="text-white font-semibold">20&nbsp;% de son abonnement sont déduits de votre facture, chaque mois</span>, tant qu&apos;il reste client. Automatiquement, sans limite de filleuls.</p>
               </div>
               <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1471,7 +1522,7 @@ export default function Home() {
         {/* ══════════════ FAQ ══════════════ */}
         <section id="faq" className="w-full max-w-7xl mx-auto px-4 md:px-8 flex flex-col justify-start items-start py-12 md:py-16 gap-6 md:gap-8">
           <p className="text-[#8c8c8c] uppercase text-xs font-bold tracking-[1px]">Questions fréquentes</p>
-          <h2 className="text-xl md:text-2xl lg:text-4xl font-bold">Vous vous demandez <span className="text-gold">peut-être…</span></h2>
+          <h2 className="section-title">Vous vous demandez <span className="text-gold">peut-être…</span></h2>
           <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-2 items-start">
             {[
               {
@@ -1545,7 +1596,7 @@ export default function Home() {
             ))}
             <div className="relative z-10 flex w-full flex-col items-center justify-center py-16 px-8 text-center">
               <p className="text-xs uppercase tracking-widest text-gold">COMMENCER</p>
-              <h2 className="mt-4 text-2xl md:text-4xl lg:text-5xl font-bold text-white">Plus d&apos;avis. Plus d&apos;habitués. <span className="text-gold">Un seul QR code.</span></h2>
+              <h2 className="section-title mx-auto mt-4 text-white">Plus d&apos;avis. Plus d&apos;habitués. <span className="text-gold">Un seul QR code.</span></h2>
               <p className="mt-4 text-sm md:text-base lg:text-lg font-light text-[#8c8c8c]">Installez ScanAvis en 2 minutes et activez votre carte de fidélité dans la foulée. 30 jours d&apos;essai, tout inclus, aucun prélèvement.</p>
               <a href="/signup" className="btn-cta mt-8 min-h-[52px] inline-flex items-center justify-center gap-2 rounded-xl bg-gold px-8 md:px-10 py-3.5 md:py-4 text-sm md:text-base font-semibold text-black">
                 Démarrer mon essai de 30 jours
