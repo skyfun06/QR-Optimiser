@@ -1,8 +1,10 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { supabaseAdmin } from '@/lib/supabase-admin'
+import { ADMIN_EMAIL } from '@/lib/admin-auth'
+import { getRequestOrigin } from '@/lib/app-origin'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,7 +19,7 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
  * Si l'utilisateur a déjà une carte vérifiée (ligne user_billing), on ne
  * recrée pas de session : { alreadyVerified: true }.
  */
-export async function POST() {
+export async function POST(request: NextRequest) {
   try {
     const cookieStore = await cookies()
     const supabase = createServerClient(
@@ -40,6 +42,11 @@ export async function POST() {
       return NextResponse.json({ error: 'Non connecté' }, { status: 401 })
     }
 
+    // Compte du propriétaire de ScanAvis : jamais de carte à enregistrer.
+    if (user.email === ADMIN_EMAIL) {
+      return NextResponse.json({ alreadyVerified: true })
+    }
+
     // Déjà vérifié ? On évite de recréer une session inutile.
     const { data: existing } = await supabaseAdmin
       .from('user_billing')
@@ -51,7 +58,7 @@ export async function POST() {
       return NextResponse.json({ alreadyVerified: true })
     }
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL
+    const appUrl = getRequestOrigin(request)
     const session = await stripe.checkout.sessions.create({
       mode: 'setup',
       payment_method_types: ['card'],

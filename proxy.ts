@@ -223,7 +223,8 @@ export async function proxy(request: NextRequest) {
 
   // Connecté sur un commerce précis → vérifier l'accès à CE commerce.
   // Si l'essai est terminé ou le compte suspendu → page sobre /essai-termine.
-  if (user && businessId) {
+  // Le compte du propriétaire de ScanAvis n'est jamais bloqué.
+  if (user && businessId && !isAdminEmail) {
     const ok = await businessHasAccess(businessId)
     if (!ok) {
       return NextResponse.redirect(new URL('/essai-termine', request.url))

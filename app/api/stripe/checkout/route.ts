@@ -5,6 +5,7 @@ import { cookies } from 'next/headers'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { isFormule, stripePriceForFormule, type Formule } from '@/lib/vendeur-commerce'
 import { findLiveStripeCustomerForUser } from '@/lib/referral'
+import { getRequestOrigin } from '@/lib/app-origin'
 
 export const dynamic = 'force-dynamic'
 
@@ -66,15 +67,17 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    const appUrl = getRequestOrigin(request)
+
     // Prix + métadonnées selon le cas.
     let price = process.env.STRIPE_PRICE_ID!
     const metadata: Record<string, string> = { user_id: user.id }
-    let successUrl = `${process.env.NEXT_PUBLIC_APP_URL}/onboarding?session_id={CHECKOUT_SESSION_ID}`
+    let successUrl = `${appUrl}/onboarding?session_id={CHECKOUT_SESSION_ID}`
 
     if (pending) {
       metadata.business_id = pending.id
       // Le webhook activera CE commerce précis + déclenchera la commission.
-      successUrl = `${process.env.NEXT_PUBLIC_APP_URL}/subscription?success=true`
+      successUrl = `${appUrl}/subscription?success=true`
       const { data: vente } = await supabaseAdmin
         .from('ventes')
         .select('formule')
@@ -108,7 +111,7 @@ export async function POST(request: NextRequest) {
       line_items: [{ price, quantity: 1 }],
       ...(existingCustomer ? { customer: existingCustomer } : { customer_email: user.email }),
       success_url: successUrl,
-      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/subscription?cancelled=true`,
+      cancel_url: `${appUrl}/subscription?cancelled=true`,
       metadata,
       // Recopiées sur l'abonnement : le webhook invoice.paid retrouve ainsi le
       // commerce du payeur même avant checkout.session.completed.
