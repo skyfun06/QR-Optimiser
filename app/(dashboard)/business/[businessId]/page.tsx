@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { DashboardHeader } from '@/components/dashboard-header'
@@ -43,14 +43,59 @@ const BASELINE_MIN_NOTES = 5
 
 const DASH_STYLES = `
   @keyframes dashUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes dashFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes dashPop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+  @keyframes dashPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(201,151,58,.45); } 50% { box-shadow: 0 0 0 7px rgba(201,151,58,0); } }
   .dash-in { animation: dashUp .5s cubic-bezier(.22,1,.36,1) both; }
-  .gauge-arc { transition: stroke-dasharray .9s cubic-bezier(.22,1,.36,1); }
-  .bar-fill { transition: width .6s cubic-bezier(.22,1,.36,1), height .6s cubic-bezier(.22,1,.36,1); }
+  .dash-fade { animation: dashFade .4s ease both; }
+  .dash-pop { animation: dashPop .45s cubic-bezier(.22,1,.36,1) both; }
+  .gauge-arc { transition: stroke-dasharray 1.2s cubic-bezier(.22,1,.36,1) .15s; }
+  .gauge-glow { filter: drop-shadow(0 0 10px rgba(201,151,58,.45)); }
+  .bar-fill { transition: width .7s cubic-bezier(.22,1,.36,1), height .7s cubic-bezier(.22,1,.36,1), opacity .2s ease, filter .2s ease; }
+  .trend-reveal { clip-path: inset(0 100% 0 0); transition: clip-path 1.3s cubic-bezier(.22,1,.36,1) .2s; }
+  .trend-reveal[data-ready="true"] { clip-path: inset(0 0 0 0); }
+  .trend-dot { animation: dashPop .45s cubic-bezier(.22,1,.36,1) 1.3s both, dashPulse 2.4s ease-in-out 1.8s infinite; }
+  .dash-row:hover .bar-fill { filter: brightness(1.18); }
   @media (prefers-reduced-motion: reduce) {
-    .dash-in { animation: none; }
-    .gauge-arc, .bar-fill { transition: none; }
+    .dash-in, .dash-fade, .dash-pop, .trend-dot { animation: none; }
+    .gauge-arc, .bar-fill, .trend-reveal { transition: none; }
   }
 `
+
+/** true une image après que `enabled` devient vrai (données affichées) : les
+ *  barres et la jauge partent de zéro puis se remplissent (transitions CSS,
+ *  coupées en mouvement réduit). */
+function useAppear(enabled: boolean): boolean {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    if (!enabled) return
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => setReady(true)))
+    return () => cancelAnimationFrame(id)
+  }, [enabled])
+  return ready
+}
+
+/** Compte de la valeur précédente vers `target` (relancé quand target change). */
+function useCountUp(target: number, duration = 1000): number {
+  const [value, setValue] = useState(0)
+  const fromRef = useRef(0)
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const from = fromRef.current
+    const start = performance.now()
+    let raf = 0
+    const step = (now: number) => {
+      const p = reduce ? 1 : Math.min(1, (now - start) / duration)
+      const v = from + (target - from) * (1 - Math.pow(1 - p, 3))
+      fromRef.current = v
+      setValue(v)
+      if (p < 1) raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [target, duration])
+  return value
+}
 
 /* ─── Aides ──────────────────────────────────────────────── */
 const fmt1 = (n: number) => n.toFixed(1).replace('.', ',')
@@ -109,14 +154,14 @@ async function fetchAll<T>(table: 'reviews' | 'feedback' | 'scans', columns: str
 }
 
 /* ─── Jauge en demi-cercle ───────────────────────────────── */
-function Gauge({ value }: { value: number | null }) {
-  const pct = value === null ? 0 : Math.max(0, Math.min(100, (value / 5) * 100))
+function Gauge({ value, ready }: { value: number | null; ready: boolean }) {
+  const pct = value === null || !ready ? 0 : Math.max(0, Math.min(100, (value / 5) * 100))
   return (
-    <svg role="img" aria-label={value === null ? 'Pas encore de note' : `${fmt1(value)} sur 5`} viewBox="0 0 280 156" className="block w-full h-auto">
+    <svg role="img" aria-label={value === null ? 'Pas encore de note' : `${fmt1(value)} sur 5`} viewBox="0 0 280 156" className="block w-full h-auto overflow-visible">
       <path d="M20 144 A120 120 0 0 1 260 144" fill="none" stroke="#292929" strokeWidth="18" strokeLinecap="round" />
       {value !== null && (
         <path
-          className="gauge-arc"
+          className="gauge-arc gauge-glow"
           d="M20 144 A120 120 0 0 1 260 144"
           fill="none"
           stroke="#C9973A"
@@ -131,25 +176,75 @@ function Gauge({ value }: { value: number | null }) {
 }
 
 /* ─── Courbe de la moyenne cumulée ───────────────────────── */
-function TrendChart({ points, label }: { points: number[]; label: string }) {
-  const min = Math.min(...points)
-  const max = Math.max(...points)
+type TrendPoint = { v: number; t: number; n: number }
+
+function TrendChart({ points, label, ready }: { points: TrendPoint[]; label: string; ready: boolean }) {
+  const [hover, setHover] = useState<number | null>(null)
+  const values = points.map((p) => p.v)
+  const min = Math.min(...values)
+  const max = Math.max(...values)
   // Au moins une étoile d'écart visible : une variation de 0,1 ne doit pas ressembler à une chute.
   const span = Math.max(1, max - min)
   const lo = (min + max) / 2 - span / 2 - span * 0.15
   const hi = lo + span * 1.3
   const y = (v: number) => 100 - ((v - lo) / (hi - lo)) * 100
   const x = (i: number) => (points.length === 1 ? 50 : (i / (points.length - 1)) * 100)
-  const line = points.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)} ${y(v).toFixed(2)}`).join(' ')
-  const lastY = y(points[points.length - 1])
+  const line = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)} ${y(p.v).toFixed(2)}`).join(' ')
+  const lastY = y(points[points.length - 1].v)
+
+  // Survol (souris ou doigt) : point le plus proche, repère vertical et bulle.
+  const pick = (e: React.PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))
+    setHover(Math.round(ratio * (points.length - 1)))
+  }
+  const h = hover === null ? null : points[hover]
+  const isLast = hover === points.length - 1
+  const when = h
+    ? isLast
+      ? "aujourd'hui"
+      : `au ${new Date(h.t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: TZ })}`
+    : ''
 
   return (
-    <div className="relative flex-1 min-h-[150px] mt-1.5 mr-2">
-      <svg role="img" aria-label={label} viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full">
-        <path d={`${line} L100 100 L0 100 Z`} fill="#C9973A" fillOpacity="0.13" />
-        <path d={line} fill="none" stroke="#C9973A" strokeWidth="3" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-      </svg>
-      <span aria-hidden className="absolute -right-2 w-4 h-4 rounded-full bg-gold" style={{ top: `calc(${lastY}% - 8px)` }} />
+    <div
+      className="relative flex-1 min-h-[150px] mt-1.5 mr-2 touch-pan-y cursor-crosshair"
+      onPointerMove={pick}
+      onPointerDown={pick}
+      // Au doigt, la bulle reste affichée après le toucher.
+      onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHover(null) }}
+    >
+      <div className="trend-reveal absolute inset-0" data-ready={ready}>
+        <svg role="img" aria-label={label} viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full">
+          <defs>
+            <linearGradient id="trend-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#C9973A" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#C9973A" stopOpacity="0.02" />
+            </linearGradient>
+          </defs>
+          <path d={`${line} L100 100 L0 100 Z`} fill="url(#trend-fill)" />
+          <path d={line} fill="none" stroke="#C9973A" strokeWidth="3" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        </svg>
+      </div>
+      <span aria-hidden className="trend-dot absolute -right-2 w-4 h-4 rounded-full bg-gold" style={{ top: `calc(${lastY}% - 8px)` }} />
+
+      {h && hover !== null && (
+        <>
+          <span aria-hidden className="pointer-events-none absolute top-0 bottom-0 w-px bg-[#C9973A66]" style={{ left: `${x(hover)}%` }} />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute w-3 h-3 -ml-1.5 -mt-1.5 rounded-full bg-[#0d0d0d] border-2 border-gold"
+            style={{ left: `${x(hover)}%`, top: `${y(h.v)}%` }}
+          />
+          <div
+            className="dash-fade pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full -mt-3 whitespace-nowrap rounded-xl border border-[#3a3428] bg-[#0f0f0f] px-3 py-2 shadow-[0_10px_30px_-12px_rgba(0,0,0,.9)]"
+            style={{ left: `${Math.min(82, Math.max(18, x(hover)))}%`, top: `${y(h.v)}%` }}
+          >
+            <p className="text-[15px] font-bold text-white leading-none">{fmt1(h.v)} <span className="text-gold">★</span></p>
+            <p className="mt-1 text-xs text-[#9a9a9a]">{when} · {h.n} note{h.n > 1 ? 's' : ''}</p>
+          </div>
+        </>
+      )}
     </div>
   )
 }
@@ -206,6 +301,8 @@ export default function DashboardPage() {
   const [exportError, setExportError] = useState<string | null>(null)
   const [settling, setSettling] = useState<string | null>(null)
   const [settleError, setSettleError] = useState<{ id: string; message: string } | null>(null)
+  const [hoverDay, setHoverDay] = useState<number | null>(null)
+  const ready = useAppear(!loading && !error && business !== null)
 
   useEffect(() => {
     let cancelled = false
@@ -298,16 +395,16 @@ export default function DashboardPage() {
     const firstAvg = inFirstMonth.reduce((a, r) => a + r.v, 0) / inFirstMonth.length
 
     // Points de la courbe : fin du premier mois, puis chaque semaine, puis aujourd'hui.
-    const points: number[] = [firstAvg]
+    const points: TrendPoint[] = [{ v: firstAvg, t: firstMonthEnd, n: inFirstMonth.length }]
     if (hasLater) {
       let idx = inFirstMonth.length
       let s = inFirstMonth.reduce((a, r) => a + r.v, 0)
       const now = Date.now()
       for (let t = firstMonthEnd + 7 * DAY_MS; t < now; t += 7 * DAY_MS) {
         while (idx < n && ratings[idx].t < t) { s += ratings[idx].v; idx++ }
-        points.push(s / idx)
+        points.push({ v: s / idx, t, n: idx })
       }
-      points.push(avg)
+      points.push({ v: avg, t: now, n })
     }
 
     return {
@@ -324,7 +421,13 @@ export default function DashboardPage() {
     const counts = [0, 0, 0, 0, 0]
     ratings.forEach((r) => { counts[r.v - 1]++ })
     const max = Math.max(1, ...counts)
-    return [5, 4, 3, 2, 1].map((star) => ({ star, count: counts[star - 1], width: (counts[star - 1] / max) * 100 }))
+    const total = counts.reduce((a, c) => a + c, 0)
+    return [5, 4, 3, 2, 1].map((star) => ({
+      star,
+      count: counts[star - 1],
+      width: (counts[star - 1] / max) * 100,
+      pct: total ? Math.round((counts[star - 1] / total) * 100) : 0,
+    }))
   }, [ratings])
 
   /* ── Derniers avis : notes ≥ 4 + retours privés (les notes ≤ 3 sont
@@ -387,6 +490,12 @@ export default function DashboardPage() {
   }, [scansCur])
 
   const reasons = useMemo(() => countReasons(feedbacksCur.map((f) => f.message)).slice(0, 3), [feedbacksCur])
+
+  /* ── Chiffres qui comptent jusqu'à leur valeur ── */
+  const animScore = useCountUp(score ? score.shown : 0, 1200)
+  const animScans = useCountUp(scansCur.length)
+  const animNotes = useCountUp(reviewsCur.length)
+  const animPrives = useCountUp(feedbacksCur.length)
 
   /* ── Bandeau d'essai (à partir de J-7) ── */
   const trialLeft = trialEndsAt ? trialDaysLeft({ subscription_status: 'trial', trial_ends_at: trialEndsAt }) : null
@@ -503,11 +612,11 @@ export default function DashboardPage() {
               <Card label="Votre note ScanAvis" className="flex-[1_1_320px] flex flex-col items-center justify-center gap-[18px]">
                 <h1 className="m-0 text-base font-medium text-[#b5b5b5]">Votre note ScanAvis</h1>
                 <div className="relative w-full max-w-[320px]">
-                  <Gauge value={score ? score.avg : null} />
+                  <Gauge value={score ? score.avg : null} ready={ready} />
                   <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2">
                     {score ? (
                       <>
-                        <span aria-hidden className="text-[64px] sm:text-[76px] leading-[0.85] font-bold tracking-[-0.03em] text-white">{fmt1(score.shown)}</span>
+                        <span aria-hidden className="text-[64px] sm:text-[76px] leading-[0.85] font-bold tracking-[-0.03em] text-white tabular-nums">{fmt1(animScore)}</span>
                         <span className="text-sm text-[#b5b5b5]">{score.n} note{score.n > 1 ? 's' : ''}</span>
                       </>
                     ) : (
@@ -548,6 +657,7 @@ export default function DashboardPage() {
                   {score && score.points.length >= 3 ? (
                     <>
                       <TrendChart
+                        ready={ready}
                         points={score.points}
                         label={`La note passe de ${fmt1(score.firstAvg)} en ${score.sinceLabel} à ${fmt1(score.shown)} aujourd'hui`}
                       />
@@ -571,13 +681,19 @@ export default function DashboardPage() {
                     </p>
                   ) : (
                   <div className="flex-1 flex flex-col justify-between gap-2.5">
-                    {distribution.map((r) => (
-                      <div key={r.star} className="flex items-center gap-3">
+                    {distribution.map((r, i) => (
+                      <div key={r.star} className="dash-row group flex items-center gap-3 rounded-lg -mx-2 px-2 py-0.5 transition-colors hover:bg-[#1f1f1f]">
                         <span className="w-7 text-sm text-[#ededed]">{r.star} <span className="text-gold">★</span></span>
                         <div className="flex-1 h-3.5 rounded-md bg-[#222222] overflow-hidden">
-                          <div className="bar-fill h-full rounded-md" style={{ width: `${r.width}%`, background: r.star >= 4 ? '#C9973A' : '#7d6a45' }} />
+                          <div
+                            className="bar-fill h-full rounded-md"
+                            style={{ width: `${ready ? r.width : 0}%`, background: r.star >= 4 ? '#C9973A' : '#7d6a45', transitionDelay: `${200 + i * 70}ms` }}
+                          />
                         </div>
-                        <span className="w-[26px] text-right text-sm font-semibold text-[#ededed]">{r.count}</span>
+                        <span className="w-[42px] text-right text-sm font-semibold text-[#ededed] tabular-nums">
+                          <span className="group-hover:hidden">{r.count}</span>
+                          <span className="hidden group-hover:inline text-gold">{r.pct} %</span>
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -616,16 +732,17 @@ export default function DashboardPage() {
                           : 'Les notes laissées sans message comptent dans votre note, mais ne s’affichent pas ici.'}
                     </p>
                   ) : (
-                    shownItems.map((item) => {
+                    shownItems.map((item, i) => {
                       const id = item.key.slice(2)
                       return (
-                        <ReviewItem
-                          key={item.key}
-                          item={item}
-                          busy={settling === id}
-                          error={settleError?.id === id ? settleError.message : null}
-                          onSettle={() => settle(item)}
-                        />
+                        <div key={`${filter}-${item.key}`} className="dash-in" style={{ animationDelay: `${i * 70}ms` }}>
+                          <ReviewItem
+                            item={item}
+                            busy={settling === id}
+                            error={settleError?.id === id ? settleError.message : null}
+                            onSettle={() => settle(item)}
+                          />
+                        </div>
                       )
                     })
                   )}
@@ -651,12 +768,12 @@ export default function DashboardPage() {
                   />
                   <div className="grid grid-cols-3 gap-3">
                     {[
-                      { value: scansCur.length, label: scansCur.length > 1 ? 'scans' : 'scan', gold: false },
-                      { value: reviewsCur.length, label: reviewsCur.length > 1 ? 'notes laissées' : 'note laissée', gold: true },
-                      { value: feedbacksCur.length, label: feedbacksCur.length > 1 ? 'retours privés' : 'retour privé', gold: false },
+                      { value: scansCur.length, anim: animScans, label: scansCur.length > 1 ? 'scans' : 'scan', gold: false },
+                      { value: reviewsCur.length, anim: animNotes, label: reviewsCur.length > 1 ? 'notes laissées' : 'note laissée', gold: true },
+                      { value: feedbacksCur.length, anim: animPrives, label: feedbacksCur.length > 1 ? 'retours privés' : 'retour privé', gold: false },
                     ].map((s) => (
                       <div key={s.label} className="flex flex-col gap-1 min-w-0">
-                        <span className={`text-[28px] sm:text-[32px] leading-none font-bold ${s.gold ? 'text-gold' : 'text-white'}`}>{s.value.toLocaleString('fr-FR')}</span>
+                        <span className={`text-[28px] sm:text-[32px] leading-none font-bold ${s.gold ? 'text-gold' : 'text-white'} tabular-nums`}>{Math.round(s.anim).toLocaleString('fr-FR')}</span>
                         <span className="text-sm leading-tight text-[#b5b5b5]">{s.label}</span>
                       </div>
                     ))}
@@ -675,16 +792,40 @@ export default function DashboardPage() {
                         <div className="grid grid-cols-7 gap-2 items-end">
                           {weekdays.counts.map((c, i) => {
                             const best = weekdays.best.includes(i)
+                            const on = hoverDay === i
+                            const dim = hoverDay !== null && !on
                             return (
-                              <div key={i} className="flex flex-col items-center gap-1.5">
-                                <span className={`text-[13px] font-semibold ${best ? 'text-white' : 'text-[#9a9a9a]'}`}>{c}</span>
-                                <div className="bar-fill w-full rounded-md" style={{ height: `${Math.max(4, Math.round((c / weekdays.max) * 96))}px`, background: best ? '#C9973A' : '#3a3428' }} />
-                                <span className={`text-[13px] ${best ? 'text-white' : 'text-[#9a9a9a]'}`}>{DAYS_SHORT[i]}</span>
+                              <div
+                                key={i}
+                                className="relative flex flex-col items-center gap-1.5 cursor-default"
+                                onPointerEnter={() => setHoverDay(i)}
+                                onPointerDown={() => setHoverDay(i)}
+                                onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHoverDay(null) }}
+                              >
+                                <span className={`text-[13px] font-semibold tabular-nums transition-colors ${best || on ? 'text-white' : 'text-[#9a9a9a]'}`}>{c}</span>
+                                <div
+                                  className="bar-fill w-full rounded-md"
+                                  style={{
+                                    height: `${ready ? Math.max(4, Math.round((c / weekdays.max) * 96)) : 4}px`,
+                                    background: best ? '#C9973A' : on ? '#6b5a39' : '#3a3428',
+                                    opacity: dim ? 0.45 : 1,
+                                    transitionDelay: ready && hoverDay === null ? `${250 + i * 60}ms` : '0ms',
+                                  }}
+                                />
+                                <span className={`text-[13px] transition-colors ${best || on ? 'text-white' : 'text-[#9a9a9a]'}`}>{DAYS_SHORT[i]}</span>
                               </div>
                             )
                           })}
                         </div>
-                        <span className="text-sm text-[#9a9a9a]">Nombre de scans par jour de la semaine</span>
+                        <span className="text-sm text-[#9a9a9a] min-h-[20px]" aria-live="polite">
+                          {hoverDay === null ? (
+                            'Nombre de scans par jour de la semaine'
+                          ) : (
+                            <span className="dash-fade">
+                              <span className="text-white font-semibold first-letter:uppercase inline-block">{DAYS_LONG[hoverDay]}</span> : {weekdays.counts[hoverDay]} scan{weekdays.counts[hoverDay] > 1 ? 's' : ''}, {weekdays.total ? Math.round((weekdays.counts[hoverDay] / weekdays.total) * 100) : 0} % de la semaine
+                            </span>
+                          )}
+                        </span>
                       </>
                     )}
                   </div>
@@ -706,13 +847,13 @@ export default function DashboardPage() {
                     <p className="text-sm text-[#9a9a9a]">Aucune raison citée sur cette période.</p>
                   ) : (
                     reasons.map((r, i) => (
-                      <div key={r.label} className="flex flex-col gap-1.5">
+                      <div key={r.label} className="dash-row flex flex-col gap-1.5 rounded-lg -mx-2 px-2 py-1 transition-colors hover:bg-[#1f1f1f]">
                         <div className="flex justify-between text-[15px]">
                           <span className="text-[#ededed]">{r.label}</span>
                           <span className="font-semibold text-white">{r.count} fois</span>
                         </div>
                         <div className="h-2.5 rounded-md bg-[#222222] overflow-hidden">
-                          <div className="bar-fill h-full rounded-md" style={{ width: `${(r.count / reasons[0].count) * 100}%`, background: i ? '#7d6a45' : '#C9973A' }} />
+                          <div className="bar-fill h-full rounded-md" style={{ width: `${ready ? (r.count / reasons[0].count) * 100 : 0}%`, background: i ? '#7d6a45' : '#C9973A', transitionDelay: `${300 + i * 90}ms` }} />
                         </div>
                       </div>
                     ))

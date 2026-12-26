@@ -113,7 +113,8 @@ export function ReviewItem({
 
       {isPrivate && item.settled && (
         <p className="flex items-center gap-2 text-sm text-[#b5b5b5]">
-          <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9973A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+          {/* dash-pop : animation définie dans les styles du dashboard */}
+          <svg aria-hidden className="dash-pop" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9973A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
           Réglé
         </p>
       )}
